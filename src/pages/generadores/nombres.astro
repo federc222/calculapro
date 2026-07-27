@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Los nombres están disponibles para usar?',
+    a: 'Esta herramienta genera ideas, pero no verifica disponibilidad de dominio ni registro de marca. Antes de decidir, buscá el dominio y consultá el registro de marcas de tu país.',
+  },
+  {
+    q: '¿Se guardan mis palabras clave?',
+    a: 'No. El algoritmo corre en tu navegador y las palabras que cargás no salen de tu computadora.',
+  },
+  {
+    q: '¿Puedo pedir más sugerencias?',
+    a: 'Sí. Ajustá la cantidad entre 5 y 30 sugerencias, o usá el botón Regenerar para obtener nuevas combinaciones a partir de las mismas palabras.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Generador de Nombres para Emprendimientos',
+    url: 'https://calculapro.vercel.app/generadores/nombres/',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Generá ideas de nombres para tu emprendimiento según tus palabras clave, rubro y estilo de marca. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Generador de Nombres para Emprendimientos"
+  description="Genera ideas de nombres para tu emprendimiento a partir de tus palabras clave y tu rubro. Sin registros, sin límites, resultados al instante."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Generador de Nombres</h1>
+        <p class="tool-page__desc">
+          Cuéntanos sobre tu emprendimiento y te sugeriremos nombres creativos. Funciona con un
+          algoritmo local, así que tus ideas se quedan en tu navegador.
+        </p>
+      </header>
+
+      <form id="nombres-form" class="card" novalidate>
+        <h2 class="card__title">Sobre tu emprendimiento</h2>
+
+        <div class="field">
+          <label class="field__label" for="palabras-clave">
+            Palabras clave <span class="field__hint">Separa con comas. Ej: café, aroma, artesanal</span>
+          </label>
+          <input type="text" id="palabras-clave" class="input" placeholder="café, aroma, artesanal" />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="rubro">Rubro principal</label>
+          <select id="rubro" class="select">
+            <option value="general">General</option>
+            <option value="comida">Comida y gastronomía</option>
+            <option value="ropa">Ropa y moda</option>
+            <option value="tecnologia">Tecnología</option>
+            <option value="belleza">Belleza y cuidado personal</option>
+            <option value="servicios">Servicios profesionales</option>
+            <option value="mascotas">Mascotas</option>
+            <option value="educacion">Educación</option>
+            <option value="artesanias">Artesanías</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="estilo">Estilo preferido</label>
+          <div class="radio-group radio-group--two">
+            <label class="radio-option radio-option--active" data-radio="estilo">
+              <input type="radio" name="estilo" id="estilo-moderno" value="moderno" checked />
+              <div>
+                <div class="radio-option__title">Moderno</div>
+                <div class="radio-option__desc">Innovador, tech, actual.</div>
+              </div>
+            </label>
+            <label class="radio-option" data-radio="estilo">
+              <input type="radio" name="estilo" id="estilo-clasico" value="clasico" />
+              <div>
+                <div class="radio-option__title">Clásico</div>
+                <div class="radio-option__desc">Tradicional, atemporal, familiar.</div>
+              </div>
+            </label>
+            <label class="radio-option" data-radio="estilo">
+              <input type="radio" name="estilo" id="estilo-divertido" value="divertido" />
+              <div>
+                <div class="radio-option__title">Divertido</div>
+                <div class="radio-option__desc">Juguetón, cercano, memorable.</div>
+              </div>
+            </label>
+            <label class="radio-option" data-radio="estilo">
+              <input type="radio" name="estilo" id="estilo-lujoso" value="lujoso" />
+              <div>
+                <div class="radio-option__title">Lujoso</div>
+                <div class="radio-option__desc">Premium, exclusivo, elegante.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="cantidad">Cantidad de sugerencias <span class="field__hint">Entre 5 y 30</span></label>
+          <input type="number" id="cantidad" class="input" min="5" max="30" value="12" />
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+          <button type="submit" class="btn btn--primary" style="flex: 1; min-width: 160px;">Generar nombres</button>
+          <button type="button" id="regenerar" class="btn btn--ghost" style="flex: 1; min-width: 160px;">↻ Regenerar</button>
+        </div>
+        <div id="nombres-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div class="card mt-6">
+        <h2 class="card__title">Sugerencias</h2>
+        <p class="mt-2" style="font-size: 0.9rem;">Toca "Copiar" para llevar el nombre que te guste al portapapeles.</p>
+        <div id="nombres-results" class="name-results mt-4"></div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Para qué sirve un generador de nombres?</h2>
+        <p>
+          Un buen nombre ayuda a que tu emprendimiento, marca, tienda o proyecto se recuerde más
+          fácil, suene profesional y comunique tu propuesta. Esta herramienta mezcla tus palabras
+          clave con prefijos, sufijos y patrones usados en nombres reales para inspirarte al
+          instante.
+        </p>
+        <p>
+          Elegí el rubro y el estilo que mejor representen tu idea: <strong>moderno</strong> para
+          marcas tecnológicas, <strong>clásico</strong> para negocios tradicionales,
+          <strong>divertido</strong> para propuestas juveniles y <strong>lujoso</strong> para marcas
+          premium.
+        </p>
+
+        <h2>Ejemplo de uso</h2>
+        <p>
+          Si tu emprendimiento es una cafetería de especialidad y cargás las palabras
+          <em>café, aroma, artesanal</em> con estilo <em>moderno</em>, podés obtener nombres como
+          <strong>Aroma Lab</strong>, <strong>Café Nodo</strong> o <strong>Artesano Hub</strong>.
+          Si cambiás a estilo clásico, salen opciones como <strong>El Aroma</strong>,
+          <strong>Café de la Casa</strong> o <strong>Artesano &amp; Cía</strong>.
+        </p>
+
+        <h2>¿Cuándo usar este generador?</h2>
+        <ul>
+          <li>Cuando estás por lanzar un emprendimiento y necesitás un nombre inicial.</li>
+          <li>Si querés nombres para una tienda online, marca personal o proyecto.</li>
+          <li>Para inspirarte antes de validar disponibilidad y registrar el dominio.</li>
+          <li>Para comparar opciones rápido según distintos estilos y rubros.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Los nombres están disponibles para usar?</summary>
+          <p>
+            Esta herramienta genera ideas, pero no verifica disponibilidad de dominio ni registro
+            de marca. Antes de decidir, buscá el dominio y consultá el registro de marcas de tu país.
+          </p>
+        </details>
+        <details>
+          <summary>¿Se guardan mis palabras clave?</summary>
+          <p>
+            No. El algoritmo corre en tu navegador y las palabras que cargás no salen de tu
+            computadora.
+          </p>
+        </details>
+        <details>
+          <summary>¿Puedo pedir más sugerencias?</summary>
+          <p>
+            Sí. Ajustá la cantidad entre 5 y 30 sugerencias, o usá el botón Regenerar para obtener
+            nuevas combinaciones a partir de las mismas palabras.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-precio-de-venta/">Guía: cómo calcular el precio de venta</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/costo-real-unidad/">Calculadora de Costo Real por Unidad</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/nombres.js';
+</script>

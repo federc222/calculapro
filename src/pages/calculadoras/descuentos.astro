@@ -1,0 +1,230 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Cómo se calculan descuentos encadenados?',
+    a: 'Se multiplican los complementos: un 10% seguido de un 5% equivale a 0,90 × 0,95 = 0,855, es decir, un 14,5% de descuento total.',
+  },
+  {
+    q: '¿Por qué baja tanto mi margen con un descuento?',
+    a: 'Porque el descuento reduce directamente el precio que cobrás, mientras que tus costos quedan iguales. En productos con margen chico, un descuento del 20% puede llevarte a pérdida.',
+  },
+  {
+    q: '¿Puedo calcular descuentos sobre el costo?',
+    a: 'Esta herramienta calcula descuentos sobre el precio original. Para aplicar un margen mínimo o un descuento combinado con comisiones, usá la calculadora de precio mínimo.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Descuentos',
+    url: 'https://calculapro.vercel.app/calculadoras/descuentos/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá el precio final después de aplicar un porcentaje de descuento y conocé el margen que te queda. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Descuentos"
+  description="Calculá rápidamente el precio final después de aplicar un porcentaje de descuento y conocé el margen que te queda. Gratis y en el navegador."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Descuentos</h1>
+        <p class="tool-page__desc">
+          Calculá rápidamente el precio final de tus productos después de aplicar un porcentaje
+          de descuento. Si ingresás el costo, también te mostramos la ganancia y el margen.
+        </p>
+      </header>
+
+      <form id="descuentos-form" class="card" novalidate>
+        <h2 class="card__title">Datos del producto</h2>
+
+        <div class="field">
+          <label class="field__label" for="precio-original">
+            Precio original <span class="field__hint">Precio antes de aplicar el descuento</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="precio-original" step="0.01" min="0" placeholder="1000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="descuento">
+            Descuento <span class="field__hint">Porcentaje de descuento a aplicar (0% - 99,99%)</span>
+          </label>
+          <div class="input--with-suffix">
+            <input type="number" id="descuento" step="0.1" min="0" max="99.99" placeholder="20" required />
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costo-producto">
+            Costo del producto <span class="field__hint">Solo si querés ver ganancia y margen después del descuento (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo-producto" step="0.01" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular descuento</button>
+        <div id="descuentos-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="descuentos-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="descuentos-explicacion" class="info-box mt-6 hidden">
+        <span class="info-box__icon" aria-hidden="true">?</span>
+        <div>
+          <div class="info-box__title">¿Qué hace esta calculadora?</div>
+          <div class="info-box__text">
+            Esta calculadora muestra cuánto ahorra el cliente y cuál es el precio final después de aplicar un descuento.
+          </div>
+        </div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula un descuento?</h2>
+        <p>
+          Un descuento es un porcentaje que se resta del precio original. El precio final se calcula
+          multiplicando el precio original por el complemento del descuento (1 - descuento / 100).
+        </p>
+        <p><code>precio final = precio original × (1 - descuento / 100)</code></p>
+        <p>
+          Si además cargás el costo del producto, la calculadora te muestra cuánto ganás después del
+          descuento y qué margen te queda.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Un producto cuesta <strong>$50.000</strong> y le aplicás un <strong>20%</strong> de
+          descuento. El cliente paga <strong>$40.000</strong> (ahorra $10.000). Si te costó
+          $30.000, tu ganancia con descuento es de $10.000 (margen 25%).
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Antes de lanzar una promoción, para ver el impacto sobre el precio final.</li>
+          <li>Cuando aplicás descuentos encadenados y querés ver el resultado combinado.</li>
+          <li>Para calcular el margen después de un descuento sobre el costo del producto.</li>
+          <li>Cuando comunicás una rebaja y querés un número claro del ahorro.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Cómo se calculan descuentos encadenados?</summary>
+          <p>
+            Se multiplican los complementos: un 10% seguido de un 5% equivale a
+            <code>0,90 × 0,95 = 0,855</code>, es decir, un 14,5% de descuento total.
+          </p>
+        </details>
+        <details>
+          <summary>¿Por qué baja tanto mi margen con un descuento?</summary>
+          <p>
+            Porque el descuento reduce directamente el precio que cobrás, mientras que tus costos
+            quedan iguales. En productos con margen chico, un descuento del 20% puede llevarte a
+            pérdida.
+          </p>
+        </details>
+        <details>
+          <summary>¿Puedo calcular descuentos sobre el costo?</summary>
+          <p>
+            Esta herramienta calcula descuentos sobre el precio original. Para aplicar un margen
+            mínimo o un descuento combinado con comisiones, usá la calculadora de precio mínimo.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-descuento/">Guía: cómo calcular descuentos correctamente</a></li>
+          <li><a href="/guias/como-calcular-precio-de-venta/">Guía: cómo calcular el precio de venta</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/precio-minimo-venta/">Calculadora de Precio Mínimo de Venta</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/descuentos.js';
+</script>

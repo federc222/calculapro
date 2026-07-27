@@ -1,0 +1,238 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Qué incluye "otros gastos"?',
+    a: 'Cualquier gasto extra asociado a la compra: packaging, etiquetas, aduana, comisiones fijas o traslados. Si te olvidaste de algo, sumalo y volver a calcular.',
+  },
+  {
+    q: '¿Y si no tengo envío ni otros gastos?',
+    a: 'Dejá esos campos en cero o vacíos. La calculadora los ignora y divide el costo de compra por la cantidad de unidades.',
+  },
+  {
+    q: '¿Puedo usarla para comparar proveedores?',
+    a: 'Sí. Cargá el costo, envío y extras de cada proveedor y compará el costo real por unidad. A veces el más barato en el producto termina siendo el más caro en el total.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Costo Real por Unidad',
+    url: 'https://calculapro.vercel.app/calculadoras/costo-real-unidad/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá cuánto te cuesta realmente cada producto incluyendo envío y gastos adicionales. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Costo Real por Unidad"
+  description="Calculá cuánto te cuesta realmente cada producto incluyendo envío y gastos adicionales, para fijar precios con margen real. Gratis."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Costo Real por Unidad</h1>
+        <p class="tool-page__desc">
+          Calcula cuánto te cuesta realmente cada producto incluyendo envío y gastos adicionales.
+        </p>
+      </header>
+
+      <form id="costo-real-form" class="card" novalidate>
+        <h2 class="card__title">Datos de la compra</h2>
+
+        <div class="field">
+          <label class="field__label" for="costo-compra">
+            Costo total de compra <span class="field__hint">Lo que pagaste por toda la compra</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo-compra" step="0.01" min="0" placeholder="100000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="cantidad-unidades">
+            Cantidad de unidades <span class="field__hint">Cantidad total de productos comprados</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix"></span>
+            <input type="number" id="cantidad-unidades" step="1" min="1" placeholder="50" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costo-envio">
+            Costo de envío <span class="field__hint">Costo del envío de la compra (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo-envio" step="0.01" min="0" placeholder="10000" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="otros-gastos">
+            Otros gastos <span class="field__hint">Otros gastos asociados a la compra (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="otros-gastos" step="0.01" min="0" placeholder="5000" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular costo real</button>
+        <div id="costo-real-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="costo-real-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="costo-real-explicacion" class="info-box mt-6 hidden">
+        <span class="info-box__icon" aria-hidden="true">?</span>
+        <div>
+          <div class="info-box__title">¿Qué es el costo real por unidad?</div>
+          <div class="info-box__text">
+            El <strong>costo real por unidad</strong> incluye el costo de compra, el envío y otros gastos, dividido por la cantidad de unidades. Te permite conocer el verdadero costo de cada producto para fijar precios de venta con márgenes adecuados.
+          </div>
+        </div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula el costo real por unidad?</h2>
+        <p>
+          El costo real por unidad considera todo lo que pagás por el producto (compra, envío y
+          otros gastos) repartido entre la cantidad de unidades que compraste. La fórmula es:
+        </p>
+        <p><code>costo por unidad = (costo de compra + envío + otros gastos) / cantidad</code></p>
+        <p>
+          Es la base para fijar precios con margen real, porque el costo de comprar el producto no
+          suele incluir envío, packaging ni gastos adicionales del lote.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Compraste <strong>100</strong> velas a <strong>$5.000</strong> cada una, con un envío de
+          <strong>$120.000</strong> y <strong>$40.000</strong> de packaging y etiquetas. El costo
+          total es de $660.000, y el costo real por unidad es de <strong>$6.600</strong>.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Compras mayoristas y necesitás repartir el envío entre todas las unidades.</li>
+          <li>Importás productos y querés incluir aduana y logística en el costo.</li>
+          <li>Querés saber si tu precio actual realmente deja ganancia.</li>
+          <li>Estás armando un nuevo producto y necesitás un costo base confiable.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué incluye "otros gastos"?</summary>
+          <p>
+            Cualquier gasto extra asociado a la compra: packaging, etiquetas, aduana, comisiones
+            fijas o traslados. Si te olvidaste de algo, sumalo y volver a calcular.
+          </p>
+        </details>
+        <details>
+          <summary>¿Y si no tengo envío ni otros gastos?</summary>
+          <p>
+            Dejá esos campos en cero o vacíos. La calculadora los ignora y divide el costo de
+            compra por la cantidad de unidades.
+          </p>
+        </details>
+        <details>
+          <summary>¿Puedo usarla para comparar proveedores?</summary>
+          <p>
+            Sí. Cargá el costo, envío y extras de cada proveedor y compará el costo real por unidad.
+            A veces el más barato en el producto termina siendo el más caro en el total.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-costo-real-producto/">Guía: cómo calcular el costo real de un producto</a></li>
+          <li><a href="/calculadoras/precio-por-unidad/">Calculadora de Precio por Unidad</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/precio-minimo-venta/">Calculadora de Precio Mínimo de Venta</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/costo-real-unidad.js';
+</script>

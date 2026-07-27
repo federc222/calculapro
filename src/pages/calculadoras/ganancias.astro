@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Qué diferencia hay entre ganancia bruta y neta?',
+    a: 'La ganancia bruta descuenta solo los costos variables. La neta también descuenta los costos fijos. La neta refleja lo que efectivamente queda como utilidad del período.',
+  },
+  {
+    q: '¿Puedo usarla con períodos distintos a mensuales?',
+    a: 'Sí, podés elegir entre diario, semanal, quincenal, mensual o anual. Solo cargá los valores correspondientes al período elegido.',
+  },
+  {
+    q: '¿Y los impuestos?',
+    a: 'Si ya los pagás dentro de los costos variables (por ejemplo, en una factura con IVA incluido), cargalos ahí. Si querés ver el impacto por separado, restalos después del cálculo como un costo fijo.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Ganancias',
+    url: 'https://calculapro.vercel.app/calculadoras/ganancias/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá la ganancia real de tu emprendimiento: ingresos menos costos fijos y variables. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Ganancias"
+  description="Calculá la ganancia real de tu emprendimiento: ingresos menos costos fijos y variables. Incluye márgenes, gráfico visual y recomendaciones."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Ganancias</h1>
+        <p class="tool-page__desc">
+          Descubre cuánto ganas realmente después de pagar todos tus costos. Indica tus ingresos,
+          costos fijos y variables, y obtén un resumen visual con recomendaciones.
+        </p>
+      </header>
+
+      <form id="ganancias-form" class="card" novalidate>
+        <h2 class="card__title">Datos del periodo</h2>
+
+        <div class="field">
+          <label class="field__label" for="periodo">Periodo a calcular</label>
+          <select id="periodo" class="select">
+            <option value="mes">Mensual</option>
+            <option value="quincena">Quincenal</option>
+            <option value="semana">Semanal</option>
+            <option value="dia">Diario</option>
+            <option value="anio">Anual</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="ingresos">
+            Ingresos totales <span class="field__hint">Lo que entró en el periodo</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="ingresos" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costos-fijos">
+            Costos fijos <span class="field__hint">Alquiler, sueldos, internet, software</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costos-fijos" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costos-variables">
+            Costos variables <span class="field__hint">Materiales, envío, comisiones, packaging</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costos-variables" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular ganancia</button>
+        <div id="ganancias-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="ganancias-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="ganancias-secondary" class="hidden">
+        <div class="card mt-6">
+          <h2 class="card__title">Desglose</h2>
+          <div id="ganancias-tabla"></div>
+        </div>
+
+        <div class="card mt-6">
+          <h2 class="card__title">Comparación visual</h2>
+          <div id="ganancias-chart" class="chart"></div>
+        </div>
+
+        <div class="card mt-6">
+          <h2 class="card__title">Recomendaciones</h2>
+          <ul id="ganancias-insights" style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;"></ul>
+        </div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula la ganancia de un emprendimiento?</h2>
+        <p>
+          La ganancia real se obtiene restando todos los costos a los ingresos del período:
+        </p>
+        <p><code>ganancia neta = ingresos - costos fijos - costos variables</code></p>
+        <p>
+          Los costos fijos son los que pagás mes a mes (alquiler, sueldos, internet, software). Los
+          variables cambian con la cantidad vendida (materiales, envío, comisiones, packaging). Esta
+          calculadora te muestra la ganancia neta, el margen neto sobre ingresos y la proporción
+          entre costos fijos, variables y ganancia.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          En un mes tuviste <strong>$1.500.000</strong> de ingresos, <strong>$400.000</strong> de
+          costos fijos y <strong>$650.000</strong> de costos variables. Tu ganancia neta es de
+          <strong>$450.000</strong>, con un margen neto del 30% sobre ingresos.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Al cerrar cada mes o semana, para entender cuánto ganás realmente.</li>
+          <li>Cuando necesitás diferenciar ganancia bruta de ganancia neta.</li>
+          <li>Para decidir si conviene bajar costos fijos o subir precios.</li>
+          <li>Antes de presentar números a un socio, inversor o contador.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué diferencia hay entre ganancia bruta y neta?</summary>
+          <p>
+            La ganancia bruta descuenta solo los costos variables. La neta también descuenta los
+            costos fijos. La neta refleja lo que efectivamente queda como utilidad del período.
+          </p>
+        </details>
+        <details>
+          <summary>¿Puedo usarla con períodos distintos a mensuales?</summary>
+          <p>
+            Sí, podés elegir entre diario, semanal, quincenal, mensual o anual. Solo cargá los
+            valores correspondientes al período elegido.
+          </p>
+        </details>
+        <details>
+          <summary>¿Y los impuestos?</summary>
+          <p>
+            Si ya los pagás dentro de los costos variables (por ejemplo, en una factura con IVA
+            incluido), cargalos ahí. Si querés ver el impacto por separado, restalos después del
+            cálculo como un costo fijo.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-ganancia/">Guía: cómo calcular la ganancia de un producto</a></li>
+          <li><a href="/guias/como-calcular-punto-de-equilibrio/">Guía: cómo calcular el punto de equilibrio</a></li>
+          <li><a href="/calculadoras/punto-equilibrio/">Calculadora de Punto de Equilibrio</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/costo-real-unidad/">Calculadora de Costo Real por Unidad</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/ganancias.js';
+</script>

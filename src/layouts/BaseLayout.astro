@@ -1,0 +1,93 @@
+---
+// Layout base: HTML, head con SEO, tipografía y carga de estilos.
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  /**
+   * URL absoluta o relativa de la imagen social (Open Graph / Twitter).
+   * Si no se pasa, se usa el favicon del sitio como fallback.
+   */
+  image?: string;
+  /**
+   * Tipo de página para Open Graph. Por defecto "website".
+   * Las guías pasan "article".
+   */
+  ogType?: 'website' | 'article';
+  /**
+   * Bloque JSON-LD serializado como string. Se inyecta dentro de <head>.
+   * Vacío por defecto; cada página puede pasar su propio schema.
+   */
+  jsonLd?: string;
+}
+
+const {
+  title,
+  description,
+  path = Astro.url.pathname,
+  image,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const siteName = 'CalculaPro';
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+const siteUrl = Astro.site ?? 'https://calculapro.vercel.app';
+const canonicalURL = new URL(path, siteUrl).toString();
+
+// Imagen social: si no se pasa una específica, usamos el favicon como fallback.
+// Mantenemos una URL absoluta para que funcione bien al ser compartida.
+const defaultSocialImage = new URL('/favicon.svg', siteUrl).toString();
+const socialImage = image
+  ? (image.startsWith('http') ? image : new URL(image, siteUrl).toString())
+  : defaultSocialImage;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:image" content={socialImage} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <!-- Datos estructurados opcionales (JSON-LD) -->
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+    <!-- Tipografía del sistema, sin requests externos -->
+    <script>
+      import '../scripts/ui-helpers.js';
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

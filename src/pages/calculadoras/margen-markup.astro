@@ -1,0 +1,358 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Cuál es la diferencia entre margen y markup?',
+    a: 'El margen se calcula sobre el precio de venta y el markup sobre el costo. Para un mismo escenario, el markup siempre da un número más alto. Un margen del 40% equivale a un markup del 66,7%.',
+  },
+  {
+    q: '¿Cuándo conviene usar uno y cuándo el otro?',
+    a: 'El markup es útil cuando definís precios como un porcentaje fijo sobre el costo. El margen es más claro cuando querés asegurar un porcentaje de ganancia sobre lo que cobra el cliente.',
+  },
+  {
+    q: '¿El modo "Calcular precio" incluye comisiones?',
+    a: 'Sí. Podés cargar gastos adicionales por unidad, comisión de venta e impuestos para que el precio recomendado contemple todos esos costos.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Margen y Markup',
+    url: 'https://calculapro.vercel.app/calculadoras/margen-markup/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Analizá tu precio actual o calculá uno nuevo a partir de un margen o markup objetivo. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Margen y Markup"
+  description="Descubrí cuánto ganás realmente con tu producto y entendé la diferencia entre margen y markup. Analizá un precio existente o calculá uno nuevo."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Margen y Markup</h1>
+        <p class="tool-page__desc">
+          Descubrí cuánto ganás realmente con cada venta y entendé la diferencia entre
+          el margen (sobre el precio) y el markup (sobre el costo).
+        </p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Modo de cálculo">
+        <button
+          type="button"
+          class="tab tab--active"
+          data-mode="analizar"
+          role="tab"
+          aria-selected="true"
+          id="tab-analizar"
+        >
+          📊 Analizar precio
+        </button>
+        <button
+          type="button"
+          class="tab"
+          data-mode="calcular"
+          role="tab"
+          aria-selected="false"
+          id="tab-calcular"
+        >
+          🔄 Calcular precio
+        </button>
+      </div>
+
+      <section data-panel="analizar">
+        <form id="margen-markup-form" class="card" novalidate>
+          <h2 class="card__title">Datos del producto</h2>
+
+          <div class="field">
+            <label class="field__label" for="costo-producto">
+              Costo del producto <span class="field__hint">Lo que te cuesta producirlo o comprarlo</span>
+            </label>
+            <div class="input--with-suffix">
+              <span class="suffix">$</span>
+              <input type="number" id="costo-producto" step="0.01" min="0" placeholder="30000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="precio-venta">
+              Precio de venta <span class="field__hint">Lo que cobrás al cliente</span>
+            </label>
+            <div class="input--with-suffix">
+              <span class="suffix">$</span>
+              <input type="number" id="precio-venta" step="0.01" min="0" placeholder="50000" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--block">Calcular margen y markup</button>
+          <div id="margen-markup-error" class="alert alert--hidden" role="alert"></div>
+        </form>
+
+        <div id="margen-markup-results" class="results results--three mt-6 hidden"></div>
+
+        <div id="margen-markup-explicacion" class="info-box mt-6 hidden">
+          <span class="info-box__icon" aria-hidden="true">?</span>
+          <div>
+            <div class="info-box__title">¿Cuál es la diferencia entre margen y markup?</div>
+            <div class="info-box__text">
+              <ul style="margin: 0; padding-left: 1.25rem;">
+                <li><strong>Margen:</strong> mide la ganancia como porcentaje del precio de venta.</li>
+                <li><strong>Markup:</strong> mide cuánto se incrementó el precio respecto al costo.</li>
+                <li>Son porcentajes diferentes porque utilizan bases de cálculo diferentes.</li>
+              </ul>
+              <p style="margin-top: 0.75rem;"><strong>Ejemplo:</strong></p>
+              <ul style="margin: 0; padding-left: 1.25rem;">
+                <li>Costo del producto: <strong>$30.000</strong></li>
+                <li>Precio de venta: <strong>$50.000</strong></li>
+                <li>Ganancia: <strong>$20.000</strong></li>
+                <li>Margen: <strong>40%</strong></li>
+                <li>Markup: <strong>66,67%</strong></li>
+                <li>Multiplicador: <strong>1,67x</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="calcular" class="hidden">
+        <form id="margen-markup-calcular-form" class="card" novalidate>
+          <h2 class="card__title">Calculá tu precio a partir de un objetivo</h2>
+
+          <div class="field">
+            <label class="field__label" for="costo-calcular">
+              Costo del producto <span class="field__hint">Lo que te cuesta producirlo o comprarlo</span>
+            </label>
+            <div class="input--with-suffix">
+              <span class="suffix">$</span>
+              <input type="number" id="costo-calcular" step="0.01" min="0" placeholder="30000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="gastos-adicionales-calcular">
+              Gastos adicionales por unidad <span class="field__hint">Envío, packaging, comisiones fijas, etc. (opcional)</span>
+            </label>
+            <div class="input--with-suffix">
+              <span class="suffix">$</span>
+              <input type="number" id="gastos-adicionales-calcular" step="0.01" min="0" placeholder="0" value="0" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="comision-calcular">
+              Comisión de venta <span class="field__hint">Porcentaje que cobrará tu canal de venta (opcional)</span>
+            </label>
+            <div class="input--with-suffix">
+              <input type="number" id="comision-calcular" step="0.1" min="0" max="99.99" placeholder="0" value="0" />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="impuestos-calcular">
+              Impuestos <span class="field__hint">Porcentaje de impuestos sobre el precio final (opcional)</span>
+            </label>
+            <div class="input--with-suffix">
+              <input type="number" id="impuestos-calcular" step="0.1" min="0" max="99.99" placeholder="0" value="0" />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Tipo de objetivo</span>
+            <div class="radio-group radio-group--two">
+              <label class="radio-option radio-option--active" data-radio>
+                <input type="radio" name="objetivo" id="objetivo-margen" value="margen" checked />
+                <div>
+                  <div class="radio-option__title">Margen deseado</div>
+                  <div class="radio-option__desc">Ganancia como % del precio de venta.</div>
+                </div>
+              </label>
+              <label class="radio-option" data-radio>
+                <input type="radio" name="objetivo" id="objetivo-markup" value="markup" />
+                <div>
+                  <div class="radio-option__title">Markup deseado</div>
+                  <div class="radio-option__desc">Recargo sobre el costo del producto.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="porcentaje-calcular">
+              <span id="label-porcentaje-calcular">Margen deseado</span>
+              <span class="field__hint" id="hint-porcentaje-calcular">Ganancia como porcentaje del precio de venta</span>
+            </label>
+            <div class="input--with-suffix">
+              <input type="number" id="porcentaje-calcular" step="0.01" min="0" max="100" placeholder="40" required />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--block">Calcular precio recomendado</button>
+          <div id="margen-markup-calcular-error" class="alert alert--hidden" role="alert"></div>
+        </form>
+
+        <div id="margen-markup-calcular-results" class="mt-6 hidden"></div>
+
+        <div id="margen-markup-calcular-explicacion" class="info-box mt-6 hidden">
+          <span class="info-box__icon" aria-hidden="true">?</span>
+          <div>
+            <div class="info-box__title">Precio recomendado</div>
+            <div class="info-box__text" id="margen-markup-calcular-explicacion-texto"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calculan el margen y el markup?</h2>
+        <p>
+          El <strong>margen</strong> es la ganancia expresada como porcentaje del precio de venta.
+          El <strong>markup</strong> es la ganancia expresada como porcentaje del costo. Aunque
+          representan la misma idea, los números que obtenés son distintos porque cambian las
+          bases de cálculo:
+        </p>
+        <p>
+          <code>margen = ganancia / precio × 100</code><br />
+          <code>markup = ganancia / costo × 100</code>
+        </p>
+        <p>
+          Esta calculadora tiene dos modos: <strong>Analizar precio</strong>, donde partís de un
+          costo y un precio existentes; y <strong>Calcular precio</strong>, donde partís de un
+          costo y un objetivo (margen o markup) y la herramienta te devuelve el precio recomendado
+          considerando gastos, comisiones e impuestos.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Costo: <strong>$30.000</strong>. Precio de venta: <strong>$50.000</strong>. Ganancia:
+          <strong>$20.000</strong>. Margen: <strong>40%</strong>. Markup: <strong>66,7%</strong>.
+          Si en cambio tu costo fuera $35.000 con comisión del 10%, impuestos del 21% y quisieras
+          un margen del 40%, el precio recomendado sería <strong>$103.448,28</strong>.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Cuando tenés un precio existente y querés entender cuánto ganás realmente.</li>
+          <li>Cuando querés fijar un precio a partir de un margen o markup objetivo.</li>
+          <li>Cuando te ofrecen "40% de ganancia" y necesitás saber a qué se refiere.</li>
+          <li>Para comparar tu margen con el de un competidor y entender la diferencia.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Cuál es la diferencia entre margen y markup?</summary>
+          <p>
+            El margen se calcula sobre el precio de venta y el markup sobre el costo. Para un mismo
+            escenario, el markup siempre da un número más alto. Un margen del 40% equivale a un
+            markup del 66,7%.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cuándo conviene usar uno y cuándo el otro?</summary>
+          <p>
+            El markup es útil cuando definís precios como un porcentaje fijo sobre el costo. El
+            margen es más claro cuando querés asegurar un porcentaje de ganancia sobre lo que cobra
+            el cliente.
+          </p>
+        </details>
+        <details>
+          <summary>¿El modo "Calcular precio" incluye comisiones?</summary>
+          <p>
+            Sí. Podés cargar gastos adicionales por unidad, comisión de venta e impuestos para que
+            el precio recomendado contemple todos esos costos.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/margen-vs-markup/">Guía: margen vs markup, cuál es la diferencia</a></li>
+          <li><a href="/guias/como-calcular-precio-de-venta/">Guía: cómo calcular el precio de venta</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/markup/">Calculadora de Markup</a></li>
+          <li><a href="/calculadoras/ganancias/">Calculadora de Ganancias</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/margen-markup.js';
+</script>

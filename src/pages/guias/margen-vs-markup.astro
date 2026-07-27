@@ -1,0 +1,80 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Margen vs Markup: cuál es la diferencia',
+  description: 'Descubrí por qué margen y markup no son lo mismo, en qué se diferencian y cuándo usar cada uno para fijar precios.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/margen-vs-markup/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Margen vs Markup: cuál es la diferencia"
+  description="Descubrí por qué margen y markup no son lo mismo, en qué se diferencian y cuándo usar cada uno para fijar precios."
+  calculadoraNombre="Calculadora de Margen y Markup"
+  calculadoraHref="/calculadoras/margen-markup/"
+  calculadoraCta="Compará tu margen y markup"
+  jsonLd={jsonLd}
+>
+  <h2>¿Qué es el margen?</h2>
+  <p>
+    El <strong>margen</strong> expresa la ganancia como porcentaje del <strong>precio de venta</strong>.
+    Es útil cuando querés saber qué porcentaje de lo que cobrás termina siendo ganancia.
+  </p>
+  <p>
+    <span class="guide-formula">margen = (ganancia / precio de venta) × 100</span>
+  </p>
+
+  <h2>¿Qué es el markup?</h2>
+  <p>
+    El <strong>markup</strong> (o recargo) expresa la ganancia como porcentaje del
+    <strong>costo del producto</strong>. Es útil cuando definís un precio "agregando X% al costo".
+  </p>
+  <p>
+    <span class="guide-formula">markup = (ganancia / costo) × 100</span>
+  </p>
+
+  <h2>¿Por qué no son lo mismo?</h2>
+  <p>
+    Porque tienen <strong>bases distintas</strong>: el margen se calcula sobre el precio final,
+    y el markup sobre el costo. Aunque los dos miden "ganancia", los porcentajes que obtenés son
+    diferentes salvo en casos puntuales (markup 0% ≈ margen 0%; markup 100% ≈ margen 50%).
+  </p>
+
+  <h2>Ejemplo numérico</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">Mismos números, dos porcentajes</span>
+    Costo: <strong>$30.000</strong>. Precio de venta: <strong>$50.000</strong>.<br />
+    Ganancia: 50.000 - 30.000 = <strong>$20.000</strong>.<br />
+    Margen: 20.000 / 50.000 × 100 = <strong>40%</strong>.<br />
+    Markup: 20.000 / 30.000 × 100 = <strong>66,7%</strong>.
+  </div>
+
+  <h2>¿Cuándo usar cada uno?</h2>
+  <ul>
+    <li><strong>Markup</strong> cuando definís tu política de precios como "X% sobre el costo".</li>
+    <li><strong>Margen</strong> cuando querés asegurar que, después de comisiones e impuestos,
+      quede cierto porcentaje de ganancia sobre lo que cobrás.</li>
+  </ul>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Decir "gancho 40%" esperando margen 40% y terminar con margen 28,6%.</li>
+    <li>Comparar márgenes con competidores sin considerar que ellos usan markup, o viceversa.</li>
+    <li>Olvidar que a partir de cierto markup (≥ 100%) el margen nunca llega a 100%.</li>
+  </ul>
+
+  <h2>Cómo pasar de uno a otro</h2>
+  <p>
+    Si conocés el margen, el markup equivalente es:
+    <span class="guide-formula">markup = margen / (1 - margen / 100)</span>
+  </p>
+  <p>
+    Si conocés el markup, el margen equivalente es:
+    <span class="guide-formula">margen = markup / (1 + markup / 100)</span>
+  </p>
+</GuideLayout>

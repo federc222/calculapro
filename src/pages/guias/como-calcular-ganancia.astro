@@ -1,0 +1,85 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Cómo calcular la ganancia de un producto',
+  description: 'Aprendé a diferenciar ventas de ganancias y a calcular tu ganancia real descontando costos, gastos fijos y gastos variables.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/como-calcular-ganancia/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Cómo calcular la ganancia de un producto"
+  description="Aprendé a diferenciar ventas de ganancias y a calcular tu ganancia real descontando costos, gastos fijos y gastos variables."
+  calculadoraNombre="Calculadora de Ganancias"
+  calculadoraHref="/calculadoras/ganancias/"
+  calculadoraCta="Calculá tu ganancia real"
+  jsonLd={jsonLd}
+>
+  <h2>Diferencia entre ventas y ganancias</h2>
+  <p>
+    Vender <strong>$500.000</strong> en un mes no significa ganar <strong>$500.000</strong>. La
+    ganancia es lo que queda después de pagar todo lo que costó producir, entregar y mantener
+    tu negocio funcionando.
+  </p>
+
+  <h2>Qué costos tenés que considerar</h2>
+
+  <h3>Costo del producto</h3>
+  <p>
+    Es lo que pagás por fabricar o comprar cada unidad. Incluye materiales y mano de obra directa.
+  </p>
+
+  <h3>Gastos variables</h3>
+  <p>
+    Son los gastos que <strong>cambian con la cantidad que vendés</strong>: comisiones del canal de
+    venta, envío, packaging, impuestos sobre la venta, publicidad asociada a cada venta.
+  </p>
+
+  <h3>Costos fijos</h3>
+  <p>
+    Son los gastos que <strong>pagás mes a mes</strong> sin importar cuánto vendas: alquiler,
+    sueldos, internet, software, servicios contables, mantenimiento. Se distribuyen entre todas las
+    unidades que vendés.
+  </p>
+
+  <h2>Ganancia bruta vs ganancia neta</h2>
+  <ul>
+    <li>
+      <strong>Ganancia bruta</strong>: precio de venta menos costo del producto y gastos variables.
+      Es lo que aporta cada venta antes de pagar el mes.
+    </li>
+    <li>
+      <strong>Ganancia neta</strong>: ganancia bruta menos la parte proporcional de los costos
+      fijos. Es lo que efectivamente queda como ganancia del período.
+    </li>
+  </ul>
+
+  <h2>Ejemplo práctico</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">Negocio de mochilas artesanales</span>
+    Vendiste <strong>100 mochilas</strong> a <strong>$50.000</strong> cada una. Ingresos: <strong>$5.000.000</strong>.<br /><br />
+    Costos variables por unidad: <strong>$28.000</strong> (producto + envío + comisión + impuestos).<br />
+    Total variables: 100 × 28.000 = <strong>$2.800.000</strong>.<br /><br />
+    Costos fijos del mes: <strong>$1.200.000</strong> (alquiler taller + internet + publicidad fija).<br /><br />
+    Ganancia bruta: 5.000.000 - 2.800.000 = <strong>$2.200.000</strong>.<br />
+    Ganancia neta: 2.200.000 - 1.200.000 = <strong>$1.000.000</strong>.
+  </div>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Mirar solo los ingresos sin descontar los costos fijos del mes.</li>
+    <li>Olvidar las comisiones e impuestos que el canal descuenta antes de pagarte.</li>
+    <li>No calcular los costos fijos por unidad cuando hay pocas ventas — el "precio" parece alto pero por unidad se come todo el margen.</li>
+    <li>Ignorar el costo del tiempo propio: si trabajás muchas horas, tu "ganancia" efectiva puede ser menor que un salario básico.</li>
+  </ul>
+
+  <h2>Una fórmula simple para revisar mes a mes</h2>
+  <p>
+    <span class="guide-formula">ganancia neta = ingresos - costos variables totales - costos fijos del mes</span>
+  </p>
+</GuideLayout>

@@ -1,0 +1,20 @@
+{
+  "name": "calculapro",
+  "version": "1.0.0",
+  "description": "Herramientas online gratuitas para emprendedores: calculadoras de precio de venta, ganancias y generador de nombres.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^4.16.18"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

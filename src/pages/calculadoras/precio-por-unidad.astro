@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Qué pasa si la cantidad es 1?',
+    a: 'El cálculo sigue funcionando: el precio por unidad será el total (precio + gastos) y te muestra que compraste una sola unidad.',
+  },
+  {
+    q: '¿Incluye envío?',
+    a: 'Sí, podés cargar gastos adicionales que incluyen envío, packaging o cualquier otro costo del lote. Si no hay gastos, dejá ese campo vacío.',
+  },
+  {
+    q: '¿Conviene comprar más unidades siempre?',
+    a: 'No necesariamente. Comprá más solo si el precio por unidad efectivamente baja y si vas a poder revender o usar todas las unidades. A veces un descuento del 10% no compensa el capital inmovilizado.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Precio por Unidad',
+    url: 'https://calculapro.vercel.app/calculadoras/precio-por-unidad/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá cuánto te cuesta cada unidad cuando comprás productos en packs, cajas o lotes. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Precio por Unidad"
+  description="Calculá cuánto te cuesta cada unidad cuando comprás productos en packs, cajas o lotes. Incluí envío y gastos adicionales. Gratis."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Precio por Unidad</h1>
+        <p class="tool-page__desc">
+          Calcula cuánto te cuesta cada unidad cuando compras productos en packs, cajas o lotes.
+        </p>
+      </header>
+
+      <form id="precio-unidad-form" class="card" novalidate>
+        <h2 class="card__title">Datos del pack o lote</h2>
+
+        <div class="field">
+          <label class="field__label" for="precio-total">
+            Precio total de compra <span class="field__hint">El precio total que pagaste por el pack, caja o lote</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="precio-total" step="0.01" min="0" placeholder="Ej: 30000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="cantidad-unidades">
+            Cantidad de unidades <span class="field__hint">Cuántos productos incluye la compra</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix"></span>
+            <input type="number" id="cantidad-unidades" step="1" min="1" placeholder="Ej: 12" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="gastos-adicionales">
+            Gastos adicionales <span class="field__hint">Envío, packaging u otros gastos de la compra (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="gastos-adicionales" step="0.01" min="0" placeholder="Ej: 5000" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular precio por unidad</button>
+        <div id="precio-unidad-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="precio-unidad-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="precio-unidad-explicacion" class="info-box mt-6 hidden">
+        <span class="info-box__icon" aria-hidden="true">?</span>
+        <div>
+          <div class="info-box__title">¿Cómo se calcula?</div>
+          <div class="info-box__text">
+            <ol style="margin: 0; padding-left: 1.25rem;">
+              <li>Se suman el precio total de compra y los gastos adicionales.</li>
+              <li>El resultado se divide por la cantidad de unidades.</li>
+              <li>Así se obtiene el costo real de cada unidad.</li>
+            </ol>
+            <p style="margin-top: 0.75rem;">
+              <strong>Ejemplo:</strong> si comprás 12 productos por <strong>$30.000</strong> y tenés <strong>$5.000</strong> de gastos adicionales:
+            </p>
+            <p style="margin: 0.25rem 0;">
+              Costo total = <strong>$35.000</strong><br />
+              Precio por unidad = <strong>$35.000 / 12</strong><br />
+              Precio por unidad = <strong>$2.916,67</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula el precio por unidad?</h2>
+        <p>
+          El precio por unidad te dice cuánto te sale cada producto individual cuando comprás un
+          pack, caja o lote. La fórmula es simple:
+        </p>
+        <p><code>precio por unidad = (precio total + gastos adicionales) / cantidad de unidades</code></p>
+        <p>
+          Es útil para comparar ofertas entre mayoristas, decidir si conviene comprar por volumen o
+          conocer tu costo real antes de fijar el precio de venta.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Comprás 12 productos por <strong>$30.000</strong> y tenés <strong>$5.000</strong> de
+          gastos de envío. El costo total es $35.000, y el precio por unidad es de
+          <strong>$2.916,67</strong>. Si el mismo producto suelto cuesta $3.500, te conviene el pack.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Cuando comprás al por mayor y querés repartir el costo entre las unidades.</li>
+          <li>Para comparar precios entre un pack y el producto suelto.</li>
+          <li>Para conocer el costo base antes de calcular tu precio de venta.</li>
+          <li>Cuando tenés gastos de envío o traslado asociados al lote.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué pasa si la cantidad es 1?</summary>
+          <p>
+            El cálculo sigue funcionando: el precio por unidad será el total (precio + gastos) y
+            te muestra que compraste una sola unidad.
+          </p>
+        </details>
+        <details>
+          <summary>¿Incluye envío?</summary>
+          <p>
+            Sí, podés cargar gastos adicionales que incluyen envío, packaging o cualquier otro
+            costo del lote. Si no hay gastos, dejá ese campo vacío.
+          </p>
+        </details>
+        <details>
+          <summary>¿Conviene comprar más unidades siempre?</summary>
+          <p>
+            No necesariamente. Comprá más solo si el precio por unidad efectivamente baja y si vas
+            a poder revender o usar todas las unidades. A veces un descuento del 10% no compensa
+            el capital inmovilizado.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-costo-real-producto/">Guía: cómo calcular el costo real de un producto</a></li>
+          <li><a href="/calculadoras/costo-real-unidad/">Calculadora de Costo Real por Unidad</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/precio-por-unidad.js';
+</script>

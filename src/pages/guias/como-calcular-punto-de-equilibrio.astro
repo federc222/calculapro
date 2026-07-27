@@ -1,0 +1,84 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Cómo calcular el punto de equilibrio de un negocio',
+  description: 'Aprendé qué es el punto de equilibrio, qué significa cubrir costos y cuántas unidades necesitás vender para empezar a ganar dinero.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/como-calcular-punto-de-equilibrio/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Cómo calcular el punto de equilibrio de un negocio"
+  description="Aprendé qué es el punto de equilibrio, qué significa cubrir costos y cuántas unidades necesitás vender para empezar a ganar dinero."
+  calculadoraNombre="Calculadora de Punto de Equilibrio"
+  calculadoraHref="/calculadoras/punto-equilibrio/"
+  calculadoraCta="Calculá tu punto de equilibrio"
+  jsonLd={jsonLd}
+>
+  <h2>¿Qué es el punto de equilibrio?</h2>
+  <p>
+    El <strong>punto de equilibrio</strong> es el número exacto de unidades que necesitás vender
+    para que tus ingresos cubran exactamente todos tus costos (fijos y variables), sin ganar ni
+    perder dinero. A partir de esa unidad número cien, por ejemplo, cada venta adicional es
+    ganancia real.
+  </p>
+
+  <h2>¿Qué significa "cubrir costos"?</h2>
+  <p>
+    Hay dos tipos de costos que tenés que pagar cada mes:
+  </p>
+  <ul>
+    <li><strong>Costos fijos</strong>: no cambian según vendas más o menos (alquiler, sueldos).</li>
+    <li><strong>Costos variables</strong>: dependen de cuántas unidades vendés (materiales, envío por unidad).</li>
+  </ul>
+  <p>
+    Cubrir costos significa que la suma de lo que cobrás por las unidades vendidas alcanza para
+    pagar <em>todos</em> los costos fijos del mes más los costos variables de esas unidades.
+  </p>
+
+  <h2>La fórmula</h2>
+  <p>
+    Por cada unidad, lo que queda disponible para pagar costos fijos es el
+    <strong>margen de contribución</strong>: precio de venta menos costo variable unitario.
+  </p>
+  <p>
+    <span class="guide-formula">punto de equilibrio = costos fijos totales / margen de contribución por unidad</span>
+  </p>
+
+  <h2>Ejemplo práctico</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">Cuadernos personalizados</span>
+    Precio de venta: <strong>$20.000</strong>.<br />
+    Costo variable por unidad: <strong>$12.000</strong>.<br />
+    Margen de contribución: 20.000 - 12.000 = <strong>$8.000</strong> por unidad.<br />
+    Costos fijos del mes: <strong>$800.000</strong> (alquiler + diseño + internet + flete a tienda).<br /><br />
+    Punto de equilibrio: 800.000 / 8.000 = <strong>100 unidades por mes</strong>.
+  </div>
+
+  <h2>Por qué es útil para emprendedores</h2>
+  <ul>
+    <li>
+      Te dice <strong>si tu precio es viable</strong>: si el equilibrio es inalcanzable con tu
+      demanda esperada, hay que subir el precio o bajar costos fijos.
+    </li>
+    <li>
+      Te ayuda a <strong>planificar objetivos</strong> de venta realistas para el mes.
+    </li>
+    <li>
+      Es la base para evaluar <strong>descuentos</strong>: cada peso de descuento baja el margen
+      de contribución y, por lo tanto, sube el punto de equilibrio.
+    </li>
+  </ul>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Olvidar los costos fijos en el cálculo.</li>
+    <li>Calcular el margen de contribución sobre el costo total en lugar del costo variable.</li>
+    <li>No proyectar escenarios (qué pasa si bajan las ventas un 30%, ¿todavía cubrís costos?).</li>
+  </ul>
+</GuideLayout>

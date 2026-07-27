@@ -1,0 +1,9 @@
+# CalculaPro - robots.txt
+# Permite el rastreo de todas las páginas públicas.
+
+User-agent: *
+Allow: /
+
+# Sitemap del sitio. El dominio se mantiene explícito para que los bots
+# lo descubran sin necesidad de rastrear links internos.
+Sitemap: https://calculapro.vercel.app/sitemap.xml

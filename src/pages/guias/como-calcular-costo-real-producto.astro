@@ -1,0 +1,78 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Cómo calcular el costo real de un producto',
+  description: 'Aprendé a calcular el costo real por unidad incluyendo compra, envío y gastos adicionales, con un ejemplo de compra mayorista.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/como-calcular-costo-real-producto/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Cómo calcular el costo real de un producto"
+  description="Aprendé a calcular el costo real por unidad incluyendo compra, envío y gastos adicionales, con un ejemplo de compra mayorista."
+  calculadoraNombre="Calculadora de Costo Real por Unidad"
+  calculadoraHref="/calculadoras/costo-real-unidad/"
+  calculadoraCta="Calculá el costo real por unidad"
+  jsonLd={jsonLd}
+>
+  <h2>¿Qué es el costo real de un producto?</h2>
+  <p>
+    El <strong>costo real</strong> es lo que te cuesta tener el producto listo para entregar,
+    considerando no solo el precio de compra sino también el envío y cualquier gasto extra
+    (packaging, aduana, comisiones fijas). Es la base para fijar un precio de venta que
+    efectivamente deje ganancia.
+  </p>
+
+  <h2>Qué componentes tiene</h2>
+
+  <h3>Costo de compra</h3>
+  <p>
+    Lo que pagás por cada unidad al proveedor, o lo que te cuesta fabricarla (materiales +
+    mano de obra). Si comprás varias unidades a la vez, tenés que repartir ese costo entre
+    todas ellas.
+  </p>
+
+  <h3>Envío</h3>
+  <p>
+    El costo del envío también se reparte entre todas las unidades del lote. Comprás 50 unidades
+    y el envío cuesta $X: cada unidad "absorbe" $X/50.
+  </p>
+
+  <h3>Gastos adicionales</h3>
+  <p>
+    Cualquier otro costo por unidad: packaging, etiqueta, comisión fija por venta, marketing
+    proporcional. Sumalo al cálculo para no llevarte sorpresas.
+  </p>
+
+  <h2>La fórmula</h2>
+  <p>
+    <span class="guide-formula">costo por unidad = (costo total de compra + envío total + otros gastos) / cantidad de unidades</span>
+  </p>
+
+  <h2>Ejemplo de una compra mayorista</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">Importación de velas aromáticas</span>
+    Compraste 100 velas a <strong>$5.000</strong> cada una → costo de compra: <strong>$500.000</strong>.<br />
+    Envío internacional + aduana: <strong>$120.000</strong>.<br />
+    Packaging y etiquetas personalizadas: <strong>$40.000</strong>.<br /><br />
+    Costo total: 500.000 + 120.000 + 40.000 = <strong>$660.000</strong>.<br />
+    Costo por unidad: 660.000 / 100 = <strong>$6.600</strong> por vela.
+  </div>
+  <p>
+    Si vendés cada vela a <strong>$15.000</strong>, la ganancia bruta por unidad es
+    <strong>$8.400</strong>, antes de descontar comisiones e impuestos.
+  </p>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Usar solo el precio de compra del proveedor y olvidarse del envío y los extras.</li>
+    <li>No repartir los gastos fijos del lote entre todas las unidades.</li>
+    <li>Cambiar la cantidad comprada sin recalcular el costo por unidad.</li>
+    <li>Olvidar el costo de devolución o reposición, en productos con riesgo de falla.</li>
+  </ul>
+</GuideLayout>

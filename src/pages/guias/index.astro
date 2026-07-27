@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// JSON-LD: la página es una colección de artículos de tipo HowTo / Article.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guías para emprendedores',
+  description: 'Guías prácticas para aprender a calcular precios, ganancias, punto de equilibrio, descuentos y más.',
+  url: 'https://calculapro.vercel.app/guias/',
+  inLanguage: 'es-AR',
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+
+const guias = [
+  {
+    slug: 'como-calcular-precio-de-venta',
+    titulo: 'Cómo calcular el precio de venta de un producto',
+    descripcion: 'Descubrí qué es el precio de venta, en qué se diferencia del costo y cómo calcularlo con margen o markup.',
+    calculadora: 'Calculadora de Precio de Venta',
+    calculadoraHref: '/calculadoras/precio-venta/',
+  },
+  {
+    slug: 'margen-vs-markup',
+    titulo: 'Margen vs Markup: cuál es la diferencia',
+    descripcion: 'Aprendé por qué margen y markup no son lo mismo y cuándo usar cada uno para fijar precios.',
+    calculadora: 'Calculadora de Margen y Markup',
+    calculadoraHref: '/calculadoras/margen-markup/',
+  },
+  {
+    slug: 'como-calcular-ganancia',
+    titulo: 'Cómo calcular la ganancia de un producto',
+    descripcion: 'Diferenciá ventas de ganancias y aprendé a calcular tu ganancia real descontando costos y gastos fijos.',
+    calculadora: 'Calculadora de Ganancias',
+    calculadoraHref: '/calculadoras/ganancias/',
+  },
+  {
+    slug: 'como-calcular-punto-de-equilibrio',
+    titulo: 'Cómo calcular el punto de equilibrio de un negocio',
+    descripcion: 'Sabé cuántas unidades necesitás vender para cubrir todos tus costos y empezar a ganar dinero.',
+    calculadora: 'Calculadora de Punto de Equilibrio',
+    calculadoraHref: '/calculadoras/punto-equilibrio/',
+  },
+  {
+    slug: 'como-calcular-costo-real-producto',
+    titulo: 'Cómo calcular el costo real de un producto',
+    descripcion: 'Incluí envío, packaging y gastos adicionales en el costo por unidad para no perder plata sin darte cuenta.',
+    calculadora: 'Calculadora de Costo Real por Unidad',
+    calculadoraHref: '/calculadoras/costo-real-unidad/',
+  },
+  {
+    slug: 'como-calcular-descuento',
+    titulo: 'Cómo calcular descuentos correctamente',
+    descripcion: 'Calculá el precio final después de un descuento y entendé el impacto real sobre tu ganancia.',
+    calculadora: 'Calculadora de Descuentos',
+    calculadoraHref: '/calculadoras/descuentos/',
+  },
+];
+---
+<BaseLayout
+  title="Guías para emprendedores — CalculaPro"
+  description="Guías prácticas y gratuitas para aprender a calcular precios, ganancias, punto de equilibrio, descuentos y más. Voseo argentino, ejemplos reales y enlace a la calculadora correspondiente."
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <p class="hero__eyebrow">Guías</p>
+      <h1 class="hero__title">Aprendé a tomar mejores decisiones para tu emprendimiento</h1>
+      <p class="hero__subtitle">
+        Conceptos clave de precios, costos y ganancias explicados con ejemplos simples.
+        Cada guía está conectada a su calculadora para que apliques lo aprendido al toque.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="tool-grid">
+        {guias.map((guia) => (
+          <article class="card guia-card">
+            <h2 class="guia-card__title">
+              <a href={`/guias/${guia.slug}/`}>{guia.titulo}</a>
+            </h2>
+            <p class="guia-card__desc">{guia.descripcion}</p>
+            <p class="guia-card__cta">
+              <a href={`/guias/${guia.slug}/`} class="btn btn--ghost btn--sm">Leer la guía</a>
+              <a href={guia.calculadoraHref} class="btn btn--sm">{guia.calculadora}</a>
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guia-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .guia-card__title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .guia-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .guia-card__title a:hover {
+    color: var(--color-primary);
+  }
+
+  .guia-card__desc {
+    color: var(--color-text-muted);
+    margin: 0;
+    flex: 1;
+  }
+
+  .guia-card__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .btn--sm {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.9rem;
+  }
+</style>

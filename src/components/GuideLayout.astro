@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Layout compartido para todas las guías SEO de CalculaPro.
+// Reutiliza las clases de global.css (container, hero, section, card, btn, info-box, tool-page).
+// Centraliza el patrón para que las 6 guías tengan el mismo diseño y SEO sin duplicar markup.
+
+interface Props {
+  title: string;
+  description: string;
+  // Nombre legible de la calculadora enlazada (ej: "Calculadora de Precio de Venta")
+  calculadoraNombre: string;
+  calculadoraHref: string;
+  // CTA corto visible en el botón (ej: "Calculá tu precio de venta")
+  calculadoraCta: string;
+  /**
+   * Bloque JSON-LD serializado como string. Se inyecta dentro de <head>.
+   */
+  jsonLd?: string;
+}
+
+const {
+  title,
+  description,
+  calculadoraNombre,
+  calculadoraHref,
+  calculadoraCta,
+  jsonLd,
+} = Astro.props;
+
+const siteName = 'CalculaPro';
+// Para inyectar en BaseLayout, le pasamos el title SIN la marca al final
+// y dejamos que BaseLayout aplique su propia lógica (así no se duplica "| CalculaPro").
+const titleForBaseLayout = title.endsWith(` | ${siteName}`)
+  ? title.replace(new RegExp(` \\| ${siteName}$`), '')
+  : title;
+---
+<BaseLayout title={titleForBaseLayout} description={description} ogType="article" jsonLd={jsonLd}>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/guias/" class="tool-page__back">← Volver a todas las guías</a>
+
+      <header class="guide-header">
+        <span class="hero__eyebrow">Guía</span>
+        <h1 class="guide-header__title">{titleForBaseLayout}</h1>
+        <p class="hero__subtitle">{description}</p>
+      </header>
+
+      <article class="guide-article">
+        <slot />
+      </article>
+
+      <aside class="guide-cta card" aria-labelledby="guide-cta-titulo">
+        <h2 id="guide-cta-titulo" class="guide-cta__title">¿Querés calcularlo automáticamente?</h2>
+        <p class="guide-cta__desc">
+          Usá la <strong>{calculadoraNombre}</strong> para obtener el resultado con tus números reales, gratis y desde tu navegador.
+        </p>
+        <a href={calculadoraHref} class="btn btn--primary">{calculadoraCta}</a>
+        <p class="guide-cta__meta">También te puede interesar: <a href="/guias/">ver todas las guías</a>.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Estilos mínimos: solo lo que las clases existentes no cubren para una guía SEO.
+     Reutiliza las variables y radios del sistema global. */
+
+  .guide-header {
+    text-align: center;
+    margin-bottom: var(--space-8);
+    padding-top: var(--space-6);
+  }
+
+  .guide-header__title {
+    font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: var(--space-3) 0 var(--space-4);
+  }
+
+  .guide-article {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+    line-height: 1.7;
+  }
+
+  .guide-article :global(h2) {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-3);
+    letter-spacing: -0.01em;
+  }
+
+  .guide-article :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .guide-article :global(h3) {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-2);
+    color: var(--color-text);
+  }
+
+  .guide-article :global(p) {
+    color: var(--color-text);
+    margin-bottom: var(--space-3);
+  }
+
+  .guide-article :global(ul),
+  .guide-article :global(ol) {
+    margin: 0 0 var(--space-3) 1.25rem;
+    color: var(--color-text);
+  }
+
+  .guide-article :global(li) {
+    margin-bottom: var(--space-2);
+  }
+
+  .guide-article :global(strong) {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .guide-article :global(.guide-example) {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin: var(--space-4) 0;
+    font-size: 0.95rem;
+  }
+
+  .guide-article :global(.guide-example__label) {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-2);
+  }
+
+  .guide-article :global(.guide-formula) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+    color: var(--color-primary);
+  }
+
+  .guide-cta {
+    margin-top: var(--space-6);
+    text-align: center;
+    border-color: #c7d2fe;
+  }
+
+  .guide-cta__title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: var(--space-2);
+    letter-spacing: -0.01em;
+  }
+
+  .guide-cta__desc {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .guide-cta__meta {
+    margin-top: var(--space-3);
+    font-size: 0.85rem;
+    color: var(--color-text-soft);
+  }
+</style>
+
+<style is:global>
+  /* Hace que los párrafos sueltos dentro del slot no queden con el color
+     "muted" (definido globalmente para <p>). Las guías son contenido principal. */
+  .guide-article p,
+  .guide-article li {
+    color: var(--color-text);
+  }
+</style>

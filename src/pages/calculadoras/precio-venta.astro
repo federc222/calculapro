@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// JSON-LD: marca la página como WebApplication (calculadora gratuita)
+// y como FAQPage (las preguntas frecuentes son visibles en la página).
+const faqs = [
+  {
+    q: '¿Qué diferencia hay entre margen y recargo?',
+    a: 'El margen se calcula sobre el precio de venta (ganancia / precio). El recargo se calcula sobre el costo (ganancia / costo). Para un mismo número, dan precios diferentes: un margen del 40% es más conservador que un recargo del 40%.',
+  },
+  {
+    q: '¿Incluye IVA el cálculo?',
+    a: 'Sí. Podés cargar un porcentaje de IVA opcional para que el precio recomendado ya lo contenga. Si no vendés con IVA, dejá el campo en cero.',
+  },
+  {
+    q: '¿Las sugerencias de precios son obligatorias?',
+    a: 'No, son una ayuda para que elijas un valor con efecto psicológico (precios terminados en 9 o en ,99). Podés usar el precio exacto que prefieras.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Precio de Venta',
+    url: 'https://calculapro.vercel.app/calculadoras/precio-venta/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá el precio de venta ideal de tu producto a partir del costo, los gastos adicionales, el margen o el markup. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Precio de Venta"
+  description="Calculá el precio ideal de venta de tu producto a partir del costo, los gastos adicionales, el margen o el markup que querés obtener. Gratis y en el navegador."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Precio de Venta</h1>
+        <p class="tool-page__desc">
+          Descubre el precio ideal de tus productos. Elige cómo quieres calcular la ganancia: como
+          <strong>margen sobre el precio final</strong> o como <strong>recargo sobre el costo</strong>.
+        </p>
+      </header>
+
+      <form id="precio-form" class="card" novalidate>
+        <h2 class="card__title">Datos del producto</h2>
+
+        <div class="field">
+          <label class="field__label" for="modo-margen">¿Cómo quieres calcular la ganancia?</label>
+          <div class="radio-group radio-group--two">
+            <label class="radio-option radio-option--active" data-radio="modo">
+              <input type="radio" name="modo" id="modo-margen" value="margen" checked />
+              <div>
+                <div class="radio-option__title">Margen sobre precio final</div>
+                <div class="radio-option__desc">El % que representa la ganancia respecto al precio que cobra el cliente.</div>
+              </div>
+            </label>
+            <label class="radio-option" data-radio="modo">
+              <input type="radio" name="modo" id="modo-recargo" value="recargo" />
+              <div>
+                <div class="radio-option__title">Recargo sobre el costo</div>
+                <div class="radio-option__desc">El % que sumas al costo para obtener el precio de venta.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costo">
+            Costo del producto <span class="field__hint">Lo que te cuesta producirlo o comprarlo</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costos-adicionales">
+            Costos adicionales <span class="field__hint">Envase, etiqueta, envío, comisiones (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costos-adicionales" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="porcentaje">
+            <span id="label-tipo">Margen deseado</span>
+            <span class="field__hint">Porcentaje entre 0 y 100</span>
+          </label>
+          <div class="input--with-suffix">
+            <input type="number" id="porcentaje" step="0.1" min="0" max="100" placeholder="30" required />
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="iva">
+            IVA <span class="field__hint">Impuesto al valor agregado (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <input type="number" id="iva" step="0.1" min="0" placeholder="0" value="0" />
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular precio</button>
+        <div id="error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="results" class="results results--three mt-6 hidden"></div>
+      <div id="price-suggestions" class="price-suggestions mt-6"></div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula el precio de venta?</h2>
+        <p>
+          El precio de venta es el valor que pagás vos por producir o comprar el producto, más la
+          ganancia que querés obtener. Esta calculadora te permite definir esa ganancia de dos
+          formas distintas:
+        </p>
+        <ul>
+          <li>
+            <strong>Margen sobre el precio final:</strong> el porcentaje que la ganancia representa
+            sobre el precio que cobra el cliente. Por ejemplo, un margen del 40% sobre un costo de
+            $10.000 da un precio de venta de $16.667.
+          </li>
+          <li>
+            <strong>Recargo sobre el costo:</strong> el porcentaje que se suma al costo para obtener
+            el precio. Un recargo del 60% sobre $10.000 da un precio de $16.000.
+          </li>
+        </ul>
+        <p>
+          También podés sumar costos adicionales (envase, envío, comisiones) y aplicar IVA para
+          obtener un precio final realista, junto con sugerencias de precios psicológicos cercanos.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Vendés velas artesanales. El costo de producción es de <strong>$5.000</strong>, los
+          gastos de envío y packaging suman <strong>$1.500</strong> por unidad y querés un margen
+          del 50% sobre el precio final. La calculadora te indicará el precio recomendado y
+          mostrará opciones como $12.999, $13.499 o $13.999 para redondear.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Cuando estás lanzando un producto nuevo y necesitás fijar un precio inicial.</li>
+          <li>Cuando querés revisar si tu precio actual cubre todos los costos y deja ganancia.</li>
+          <li>Para comparar qué pasa si definís la ganancia como margen o como recargo.</li>
+          <li>Antes de hacer una promoción, para saber cuánto podés descontar sin perder plata.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué diferencia hay entre margen y recargo?</summary>
+          <p>
+            El margen se calcula sobre el precio de venta (ganancia / precio). El recargo se calcula
+            sobre el costo (ganancia / costo). Para un mismo número, dan precios diferentes: un
+            margen del 40% es más conservador que un recargo del 40%.
+          </p>
+        </details>
+        <details>
+          <summary>¿Incluye IVA el cálculo?</summary>
+          <p>
+            Sí. Podés cargar un porcentaje de IVA opcional para que el precio recomendado ya lo
+            contenga. Si no vendés con IVA, dejá el campo en cero.
+          </p>
+        </details>
+        <details>
+          <summary>¿Las sugerencias de precios son obligatorias?</summary>
+          <p>
+            No, son una ayuda para que elijas un valor con efecto psicológico (precios terminados
+            en 9 o en ,99). Podés usar el precio exacto que prefieras.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-precio-de-venta/">Guía: cómo calcular el precio de venta de un producto</a></li>
+          <li><a href="/guias/margen-vs-markup/">Guía: margen vs markup, cuál es la diferencia</a></li>
+          <li><a href="/calculadoras/markup/">Calculadora de Markup</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/margen-markup/">Calculadora de Margen y Markup</a></li>
+          <li><a href="/calculadoras/precio-minimo-venta/">Calculadora de Precio Mínimo de Venta</a></li>
+          <li><a href="/calculadoras/descuentos/">Calculadora de Descuentos</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+    color: var(--color-text);
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/precio-venta.js';
+</script>

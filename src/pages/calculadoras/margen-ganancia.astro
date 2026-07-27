@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Qué es la ganancia bruta?',
+    a: 'Es la diferencia entre el precio de venta y el costo del producto, sin considerar gastos adicionales. Sirve para una primera comparación rápida.',
+  },
+  {
+    q: '¿Y la ganancia neta?',
+    a: 'Es la ganancia después de descontar todos los costos por unidad (envío, comisiones, packaging, etc.). Refleja lo que efectivamente te queda por venta.',
+  },
+  {
+    q: '¿Por qué mi margen es bajo si vendo bien?',
+    a: 'Porque el margen depende del precio y los costos, no de la cantidad vendida. Si tu precio es bajo en relación al costo, podés vender mucho y aún así ganar poco. Revisá los costos y considerá un ajuste de precio.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Margen de Ganancia',
+    url: 'https://calculapro.vercel.app/calculadoras/margen-ganancia/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Calculá la ganancia bruta, neta y el margen de ganancia de tu producto. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Margen de Ganancia"
+  description="Calculá la ganancia bruta, la ganancia neta y el margen de ganancia de tu producto a partir del costo, el precio de venta y los gastos adicionales."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Margen de Ganancia</h1>
+        <p class="tool-page__desc">
+          Calcula tu ganancia bruta y neta, margen de ganancia y rentabilidad sobre el costo.
+        </p>
+      </header>
+
+      <form id="margen-form" class="card" novalidate>
+        <h2 class="card__title">Datos del producto</h2>
+
+        <div class="field">
+          <label class="field__label" for="costo">
+            Costo del producto <span class="field__hint">Lo que te cuesta producirlo o comprarlo</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo" step="0.01" min="0" placeholder="100" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="precio">
+            Precio de venta <span class="field__hint">Lo que cobras al cliente</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="precio" step="0.01" min="0" placeholder="200" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="gastos">
+            Gastos adicionales <span class="field__hint">Gastos operativos por unidad (opcional)</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="gastos" step="0.01" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular margen</button>
+        <div id="margen-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="margen-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="margen-explicacion" class="info-box mt-6 hidden">
+        <span class="info-box__icon" aria-hidden="true">?</span>
+        <div>
+          <div class="info-box__title">¿Qué es el margen de ganancia?</div>
+          <div class="info-box__text">
+            El <strong>margen de ganancia bruta</strong> muestra la ganancia antes de gastos operativos.
+            El <strong>margen de ganancia neta</strong> (o margen real) muestra el porcentaje de ganancia sobre el precio de venta después de restar todos los costos.
+            La <strong>rentabilidad sobre el costo</strong> indica cuánto ganas por cada unidad de costo invertido.
+          </div>
+        </div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula el margen de ganancia?</h2>
+        <p>
+          El margen se calcula dividiendo la ganancia entre el precio de venta. La ganancia, a su
+          vez, es la diferencia entre el precio de venta y todos los costos del producto (costo de
+          producción, envío, comisiones, gastos operativos por unidad).
+        </p>
+        <p><code>margen = (precio - costos) / precio × 100</code></p>
+        <p>
+          Esta calculadora te muestra tres métricas: <strong>ganancia bruta</strong> (antes de gastos),
+          <strong>ganancia neta</strong> (después de gastos) y <strong>rentabilidad sobre el costo</strong>
+          (cuánto ganás por cada peso que invertís).
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Vendés remeras a <strong>$25.000</strong> y te cuestan <strong>$12.000</strong> producir
+          cada una, con <strong>$1.000</strong> de envío por unidad. La ganancia bruta es de $12.000
+          (margen 48%), pero la ganancia neta después de gastos es de $11.000 (margen 44%). La
+          rentabilidad sobre el costo es del 84,6%.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Para saber cuánto ganás realmente con cada venta de un producto.</li>
+          <li>Cuando querés comparar la rentabilidad de productos distintos.</li>
+          <li>Antes de cambiar un precio, para evaluar cómo impacta en el margen.</li>
+          <li>Para decidir si conviene absorber un costo extra o subir el precio.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué es la ganancia bruta?</summary>
+          <p>
+            Es la diferencia entre el precio de venta y el costo del producto, sin considerar
+            gastos adicionales. Sirve para una primera comparación rápida.
+          </p>
+        </details>
+        <details>
+          <summary>¿Y la ganancia neta?</summary>
+          <p>
+            Es la ganancia después de descontar todos los costos por unidad (envío, comisiones,
+            packaging, etc.). Refleja lo que efectivamente te queda por venta.
+          </p>
+        </details>
+        <details>
+          <summary>¿Por qué mi margen es bajo si vendo bien?</summary>
+          <p>
+            Porque el margen depende del precio y los costos, no de la cantidad vendida. Si tu
+            precio es bajo en relación al costo, podés vender mucho y aún así ganar poco. Revisá
+            los costos y considerá un ajuste de precio.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-ganancia/">Guía: cómo calcular la ganancia de un producto</a></li>
+          <li><a href="/guias/margen-vs-markup/">Guía: margen vs markup, cuál es la diferencia</a></li>
+          <li><a href="/calculadoras/margen-markup/">Calculadora de Margen y Markup</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/ganancias/">Calculadora de Ganancias</a></li>
+          <li><a href="/calculadoras/punto-equilibrio/">Calculadora de Punto de Equilibrio</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/margen-ganancia.js';
+</script>

@@ -1,0 +1,80 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Cómo calcular descuentos correctamente',
+  description: 'Aprendé a calcular el precio final después de un descuento, cuánto dinero se descuenta y cuánto representa realmente la rebaja.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/como-calcular-descuento/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Cómo calcular descuentos correctamente"
+  description="Aprendé a calcular el precio final después de un descuento, cuánto dinero se descuenta y cuánto representa realmente la rebaja."
+  calculadoraNombre="Calculadora de Descuentos"
+  calculadoraHref="/calculadoras/descuentos/"
+  calculadoraCta="Calculá un descuento"
+  jsonLd={jsonLd}
+>
+  <h2>¿Qué es un descuento?</h2>
+  <p>
+    Un <strong>descuento</strong> es un porcentaje que se resta del precio original para ofrecer un
+    precio más bajo. Saber calcularlo bien evita errores de precio y te permite entender el impacto
+    real sobre tu ganancia.
+  </p>
+
+  <h2>Cómo calcular el precio final</h2>
+  <p>
+    <span class="guide-formula">precio final = precio original × (1 - descuento / 100)</span>
+  </p>
+  <p>
+    Y el dinero que se descuenta:
+  </p>
+  <p>
+    <span class="guide-formula">monto descontado = precio original × descuento / 100</span>
+  </p>
+
+  <h2>Ejemplo práctico</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">Descuento del 20% sobre $50.000</span>
+    Precio original: <strong>$50.000</strong>.<br />
+    Descuento: <strong>20%</strong>.<br />
+    Monto descontado: 50.000 × 0,20 = <strong>$10.000</strong>.<br />
+    Precio final: 50.000 - 10.000 = <strong>$40.000</strong>.
+  </div>
+
+  <h2>Descuento sobre el costo, no sobre el precio</h2>
+  <p>
+    Si te interesa la ganancia después del descuento, tenés que comparar contra tu costo.
+    Un 20% de descuento sobre un margen chico puede llevarte a pérdida.
+  </p>
+  <div class="guide-example">
+    <span class="guide-example__label">Mismo descuento, distinto impacto</span>
+    Producto con costo <strong>$30.000</strong>.<br />
+    Precio original: <strong>$50.000</strong> (margen 40%).<br />
+    Precio con 20% de descuento: <strong>$40.000</strong>.<br />
+    Ganancia después del descuento: 40.000 - 30.000 = <strong>$10.000</strong> (margen 25%, no 40%).<br /><br />
+    Si tu costo era <strong>$42.000</strong> y vendés a $50.000 (margen 16%),<br />
+    con el mismo 20% de descuento el precio final es <strong>$40.000</strong>, y tu ganancia es
+    <strong>-$2.000</strong>: estás perdiendo plata.
+  </div>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Olvidar que un porcentaje de descuento no es simétrico: 20% + 20% no es 40%, son 36% acumulado.</li>
+    <li>Calcular el descuento sobre el precio final en lugar del original.</li>
+    <li>Aplicar descuentos sin revisar si el margen sobrevive.</li>
+    <li>Usar el "descuento visual" como estrategia sin medir el impacto en la ganancia neta.</li>
+  </ul>
+
+  <h2>Descuentos encadenados</h2>
+  <p>
+    Si aplicás dos descuentos seguidos (uno de 10% y otro de 5%), el descuento total combinado es
+    <strong>14,5%</strong>, no 15%. Se calcula multiplicando los factores:
+    <span class="guide-formula">0,90 × 0,95 = 0,855 → 14,5% de descuento total</span>.
+  </p>
+</GuideLayout>

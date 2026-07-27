@@ -1,0 +1,240 @@
+---
+// Página de inicio - Listado de herramientas organizadas por categoría
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Categorías y herramientas.
+// Cada categoría agrupa herramientas con funciones relacionadas.
+// Importante: no se elimina ninguna herramienta existente ni se modifica su URL.
+const categories = [
+  {
+    id: 'precios-y-ventas',
+    title: 'Precios y ventas',
+    desc: 'Descubrí cuánto cobrar por tus productos y cómo afectan los descuentos a tu precio final.',
+    tools: [
+      {
+        href: '/calculadoras/precio-venta/',
+        icon: '💲',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio de Venta',
+        desc: 'Calculá cuánto deberías cobrar para alcanzar la ganancia que querés obtener, usando margen o recargo sobre el costo.',
+      },
+      {
+        href: '/calculadoras/markup/',
+        icon: '🏷️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Markup',
+        desc: 'Aplicá un porcentaje de recargo sobre tu costo y calculá rápidamente tu precio de venta.',
+      },
+      {
+        href: '/calculadoras/margen-ganancia/',
+        icon: '💰',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Margen de Ganancia',
+        desc: 'Descubrí cuánto ganás realmente y qué porcentaje de tu precio de venta representa tu ganancia.',
+      },
+      {
+        href: '/calculadoras/precio-minimo-venta/',
+        icon: '🛡️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio Mínimo de Venta',
+        desc: 'Calculá el precio más bajo al que podés vender sin perder dinero.',
+      },
+      {
+        href: '/calculadoras/descuentos/',
+        icon: '🏷️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Descuentos',
+        desc: 'Calculá cuánto vas a cobrar después de aplicar un descuento y descubrí cuánto representa realmente la rebaja.',
+      },
+    ],
+  },
+  {
+    id: 'costos-y-productos',
+    title: 'Costos y productos',
+    desc: 'Conocé el costo real de tus productos antes de decidir cuánto cobrar.',
+    tools: [
+      {
+        href: '/calculadoras/costo-real-unidad/',
+        icon: '📦',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Costo Real por Unidad',
+        desc: 'Calculá cuánto te cuesta realmente cada unidad incluyendo envíos y gastos adicionales.',
+      },
+      {
+        href: '/calculadoras/precio-por-unidad/',
+        icon: '📦',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio por Unidad',
+        desc: 'Dividí el precio de un pack, lote o compra mayorista para conocer el costo de cada unidad.',
+      },
+    ],
+  },
+  {
+    id: 'ganancias-y-rentabilidad',
+    title: 'Ganancias y rentabilidad',
+    desc: 'Descubrí cuánto ganás realmente y cuánto necesitás vender para que tu negocio sea rentable.',
+    tools: [
+      {
+        href: '/calculadoras/ganancias/',
+        icon: '📊',
+        iconClass: 'tool-card__icon tool-card__icon--green',
+        title: 'Calculadora de Ganancias',
+        desc: 'Calculá tu ganancia real descontando costos fijos, costos variables y otros gastos.',
+      },
+      {
+        href: '/calculadoras/margen-markup/',
+        icon: '📊',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Margen y Markup',
+        desc: 'Analizá tu precio actual o calculá cuánto deberías cobrar para alcanzar el margen o markup que buscás. Incluye los modos Analizar precio y Calcular precio.',
+      },
+      {
+        href: '/calculadoras/punto-equilibrio/',
+        icon: '⚖️',
+        iconClass: 'tool-card__icon tool-card__icon--purple',
+        title: 'Calculadora de Punto de Equilibrio',
+        desc: 'Descubrí cuántas unidades necesitás vender para cubrir tus costos y comenzar a generar ganancias.',
+      },
+    ],
+  },
+  {
+    id: 'herramientas-para-emprendedores',
+    title: 'Herramientas para emprendedores',
+    desc: 'Herramientas simples para ayudarte a construir y hacer crecer tu emprendimiento.',
+    tools: [
+      {
+        href: '/generadores/nombres/',
+        icon: '✨',
+        iconClass: 'tool-card__icon tool-card__icon--purple',
+        title: 'Generador de Nombres',
+        desc: 'Generá ideas de nombres para tu emprendimiento según tu rubro, palabras clave y estilo de marca.',
+      },
+    ],
+  },
+];
+
+const features = [
+  {
+    icon: '🔒',
+    title: '100% privado',
+    desc: 'Tus datos se procesan directamente en tu navegador. No guardamos tu información ni la enviamos a servidores.',
+  },
+  {
+    icon: '📱',
+    title: 'En cualquier dispositivo',
+    desc: 'Usá CalculaPro desde tu computadora, tablet o teléfono. Todo se adapta automáticamente a tu pantalla.',
+  },
+  {
+    icon: '⚡',
+    title: 'Rápido y gratis',
+    desc: 'Sin registros, suscripciones ni límites. Usá todas las herramientas gratis y las veces que quieras.',
+  },
+];
+
+const guiasDestacadas = [
+  {
+    href: '/guias/como-calcular-precio-de-venta/',
+    titulo: 'Cómo calcular el precio de venta',
+    desc: 'Descubrí cómo fijar el precio justo para tu producto.',
+  },
+  {
+    href: '/guias/margen-vs-markup/',
+    titulo: 'Margen vs Markup',
+    desc: 'Entendé la diferencia y cuándo usar cada uno.',
+  },
+  {
+    href: '/guias/como-calcular-punto-de-equilibrio/',
+    titulo: 'Punto de equilibrio',
+    desc: 'Cuántas unidades necesitás vender para no perder plata.',
+  },
+];
+
+// JSON-LD: marca el sitio como WebSite + Organization para mejorar la
+// presentación en resultados enriquecidos. Sin datos inventados (sin rating,
+// sin redes sociales inexistentes).
+const homeJsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'CalculaPro',
+    url: 'https://calculapro.vercel.app/',
+    inLanguage: 'es-AR',
+    description: 'Calculadoras y guías gratuitas para emprendedores: precios, costos, ganancias, descuentos y punto de equilibrio.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'CalculaPro',
+    url: 'https://calculapro.vercel.app/',
+    logo: 'https://calculapro.vercel.app/favicon.svg',
+  },
+]);
+---
+<BaseLayout
+  title="CalculaPro — Calculadoras gratuitas para emprendedores"
+  description="Calculá precios, costos, ganancias y rentabilidad con herramientas gratuitas para emprendedores. Sin registros y directamente desde tu navegador."
+  jsonLd={homeJsonLd}
+>
+  <section class="container">
+    <div class="hero">
+      <span class="hero__eyebrow">Para emprendedores</span>
+      <h1 class="hero__title">Tomá mejores decisiones para tu emprendimiento</h1>
+      <p class="hero__subtitle">
+        Calculá precios, costos, ganancias y rentabilidad con herramientas gratuitas, simples y fáciles de usar.
+      </p>
+    </div>
+
+    {categories.map((category) => (
+      <section class="section" id={`category-${category.id}`}>
+        <h2 class="section__title">{category.title}</h2>
+        <p class="section__subtitle">{category.desc}</p>
+        <div class="tool-grid">
+          {category.tools.map((tool) => (
+            <a href={tool.href} class="tool-card">
+              <span class={tool.iconClass} aria-hidden="true">{tool.icon}</span>
+              <h3 class="tool-card__title">{tool.title}</h3>
+              <p class="tool-card__desc">{tool.desc}</p>
+              <span class="tool-card__cta">Usar herramienta →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="section">
+      <h2 class="section__title">¿Por qué CalculaPro?</h2>
+      <div class="features">
+        {features.map((f) => (
+          <div class="feature">
+            <div class="feature__icon" aria-hidden="true">{f.icon}</div>
+            <h3 class="feature__title">{f.title}</h3>
+            <p class="feature__desc">{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="home-extras-titulo">
+      <h2 id="home-extras-titulo" class="section__title">También te puede servir</h2>
+      <p class="section__subtitle">
+        Aprendé con nuestras guías o probá el generador de nombres para tu emprendimiento.
+      </p>
+      <div class="tool-grid">
+        {guiasDestacadas.map((g) => (
+          <a href={g.href} class="tool-card">
+            <span class="tool-card__icon" aria-hidden="true">📘</span>
+            <h3 class="tool-card__title">{g.titulo}</h3>
+            <p class="tool-card__desc">{g.desc}</p>
+            <span class="tool-card__cta">Leer guía →</span>
+          </a>
+        ))}
+        <a href="/generadores/nombres/" class="tool-card">
+          <span class="tool-card__icon tool-card__icon--purple" aria-hidden="true">✨</span>
+          <h3 class="tool-card__title">Generador de Nombres</h3>
+          <p class="tool-card__desc">Ideas de nombres para tu emprendimiento según tu rubro y estilo.</p>
+          <span class="tool-card__cta">Generar nombres →</span>
+        </a>
+      </div>
+    </section>
+  </section>
+</BaseLayout>

@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faqs = [
+  {
+    q: '¿Qué pasa si mi margen de contribución es 0?',
+    a: 'Significa que el precio iguala al costo variable. Cada venta cubre solo sus propios costos, pero no aporta nada para pagar los costos fijos. En ese caso, el punto de equilibrio es infinito: no se puede alcanzar.',
+  },
+  {
+    q: '¿El punto de equilibrio cambia con el tiempo?',
+    a: 'Sí, cada vez que cambian los costos fijos, el precio o el costo variable, el número se mueve. Conviene recalcularlo cuando hay ajustes importantes.',
+  },
+  {
+    q: '¿Conviene bajar el precio para vender más?',
+    a: 'No siempre. Bajar el precio achica la contribución por unidad y puede subir el punto de equilibrio. Simulá distintos escenarios antes de tomar esa decisión.',
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Punto de Equilibrio',
+    url: 'https://calculapro.vercel.app/calculadoras/punto-equilibrio/',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Web)',
+    inLanguage: 'es-AR',
+    description: 'Descubrí cuántas unidades necesitás vender para cubrir tus costos y comenzar a generar ganancias. Gratis.',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<BaseLayout
+  title="Calculadora de Punto de Equilibrio"
+  description="Descubrí cuántas unidades necesitás vender para cubrir tus costos y comenzar a ganar dinero. Calculá tu margen de contribución y simulá escenarios."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <div class="tool-page">
+      <a href="/" class="tool-page__back">← Volver al inicio</a>
+      <header class="tool-page__header">
+        <h1 class="tool-page__title">Calculadora de Punto de Equilibrio</h1>
+        <p class="tool-page__desc">
+          Descubre cuántas unidades necesitas vender para cubrir tus costos y comenzar a ganar dinero.
+        </p>
+      </header>
+
+      <form id="punto-form" class="card" novalidate>
+        <h2 class="card__title">Datos del negocio</h2>
+
+        <div class="field">
+          <label class="field__label" for="costos-fijos">
+            Costos fijos <span class="field__hint">Alquiler, sueldos, servicios, internet y otros gastos mensuales</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costos-fijos" step="0.01" min="0" placeholder="500000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="precio-unidad">
+            Precio de venta por unidad <span class="field__hint">Lo que cobra el cliente por cada producto</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="precio-unidad" step="0.01" min="0" placeholder="10000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="costo-variable">
+            Costo variable por unidad <span class="field__hint">Materiales, comisiones, packaging y otros costos que aumentan con cada venta</span>
+          </label>
+          <div class="input--with-suffix">
+            <span class="suffix">$</span>
+            <input type="number" id="costo-variable" step="0.01" min="0" placeholder="4000" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Calcular punto de equilibrio</button>
+        <div id="punto-error" class="alert alert--hidden" role="alert"></div>
+      </form>
+
+      <div id="punto-results" class="results results--three mt-6 hidden"></div>
+
+      <div id="punto-explicacion" class="info-box mt-6 hidden">
+        <span class="info-box__icon" aria-hidden="true">?</span>
+        <div>
+          <div class="info-box__title">¿Qué significa?</div>
+          <div class="info-box__text">
+            Si vendes <strong>menos unidades</strong> que este número, tendrás pérdidas.
+            Si vendes <strong>exactamente esta cantidad</strong>, cubres tus costos.
+            Si vendes <strong>más</strong>, comienzas a generar ganancias.
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-6">
+        <h2 class="card__title">Simulación de escenarios</h2>
+        <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 1rem;">
+          Compara qué pasaría si vendes el 50%, 100% o 150% de tu punto de equilibrio.
+        </p>
+        <div id="punto-escenarios" class="escenarios"></div>
+      </div>
+
+      <section class="seo-content">
+        <h2>¿Cómo se calcula el punto de equilibrio?</h2>
+        <p>
+          El punto de equilibrio es la cantidad de unidades que necesitás vender para cubrir todos
+          tus costos sin ganar ni perder dinero. Para calcularlo, primero se obtiene el margen de
+          contribución por unidad (lo que queda de cada venta después de pagar los costos variables):
+        </p>
+        <p><code>contribución por unidad = precio - costo variable</code></p>
+        <p>
+          Luego se divide el total de costos fijos por esa contribución:
+        </p>
+        <p><code>punto de equilibrio = costos fijos / contribución por unidad</code></p>
+        <p>
+          Si vendés menos que ese número, tenés pérdidas. Si vendés más, comenzás a generar
+          ganancias.
+        </p>
+
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Tus costos fijos del mes son <strong>$800.000</strong>. Vendés cada producto a
+          <strong>$20.000</strong> y el costo variable por unidad es de <strong>$12.000</strong>.
+          La contribución por unidad es de $8.000, y el punto de equilibrio es de
+          <strong>100 unidades por mes</strong>.
+        </p>
+
+        <h2>¿Cuándo usar esta calculadora?</h2>
+        <ul>
+          <li>Cuando estás por lanzar un producto y querés saber si tu precio es viable.</li>
+          <li>Para definir objetivos de venta realistas para tu equipo.</li>
+          <li>Antes de tomar un local, contratar personal o asumir un costo fijo nuevo.</li>
+          <li>Cuando querés evaluar el impacto de un descuento sobre la rentabilidad.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué pasa si mi margen de contribución es 0?</summary>
+          <p>
+            Significa que el precio iguala al costo variable. Cada venta cubre solo sus propios
+            costos, pero no aporta nada para pagar los costos fijos. En ese caso, el punto de
+            equilibrio es infinito: no se puede alcanzar.
+          </p>
+        </details>
+        <details>
+          <summary>¿El punto de equilibrio cambia con el tiempo?</summary>
+          <p>
+            Sí, cada vez que cambian los costos fijos, el precio o el costo variable, el número se
+            mueve. Conviene recalcularlo cuando hay ajustes importantes.
+          </p>
+        </details>
+        <details>
+          <summary>¿Conviene bajar el precio para vender más?</summary>
+          <p>
+            No siempre. Bajar el precio achica la contribución por unidad y puede subir el punto de
+            equilibrio. Simulá distintos escenarios antes de tomar esa decisión.
+          </p>
+        </details>
+
+        <h2>También te puede interesar</h2>
+        <ul class="seo-links">
+          <li><a href="/guias/como-calcular-punto-de-equilibrio/">Guía: cómo calcular el punto de equilibrio</a></li>
+          <li><a href="/guias/como-calcular-ganancia/">Guía: cómo calcular la ganancia de un producto</a></li>
+          <li><a href="/calculadoras/ganancias/">Calculadora de Ganancias</a></li>
+          <li><a href="/calculadoras/precio-venta/">Calculadora de Precio de Venta</a></li>
+          <li><a href="/calculadoras/margen-ganancia/">Calculadora de Margen de Ganancia</a></li>
+          <li><a href="/calculadoras/">Ver todas las calculadoras</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .seo-content {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .seo-content p,
+  .seo-content li {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .seo-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+  }
+  .seo-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: var(--color-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+  }
+  .seo-content details {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .seo-content details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .seo-content details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+  .seo-content details p {
+    margin: 0.25rem 0 0;
+  }
+  .seo-links {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+</style>
+
+<script>
+  import '../../scripts/punto-equilibrio.js';
+</script>

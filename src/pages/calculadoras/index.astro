@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Catálogo de calculadoras de CalculaPro.
+// Cada categoría agrupa herramientas con funciones relacionadas.
+// Los href son las URLs existentes de cada calculadora.
+// No se incluye el Generador de Nombres porque no es una calculadora.
+
+// JSON-LD: colección de calculadoras que aparecen en el catálogo.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Calculadoras para emprendedores',
+  description: 'Catálogo de calculadoras gratuitas para emprendedores: precios, costos, ganancias y rentabilidad.',
+  url: 'https://calculapro.vercel.app/calculadoras/',
+  inLanguage: 'es-AR',
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+
+const categories = [
+  {
+    id: 'precios-y-ventas',
+    title: 'Precios y ventas',
+    desc: 'Descubrí cuánto cobrar por tus productos y cómo afectan los descuentos a tu precio final.',
+    tools: [
+      {
+        href: '/calculadoras/precio-venta/',
+        icon: '💲',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio de Venta',
+        desc: 'Calculá cuánto deberías cobrar para alcanzar la ganancia que querés obtener, usando margen o recargo sobre el costo.',
+      },
+      {
+        href: '/calculadoras/markup/',
+        icon: '🏷️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Markup',
+        desc: 'Aplicá un porcentaje de recargo sobre tu costo y calculá rápidamente tu precio de venta.',
+      },
+      {
+        href: '/calculadoras/margen-ganancia/',
+        icon: '💰',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Margen de Ganancia',
+        desc: 'Descubrí cuánto ganás realmente y qué porcentaje de tu precio de venta representa tu ganancia.',
+      },
+      {
+        href: '/calculadoras/precio-minimo-venta/',
+        icon: '🛡️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio Mínimo de Venta',
+        desc: 'Calculá el precio más bajo al que podés vender sin perder dinero.',
+      },
+      {
+        href: '/calculadoras/descuentos/',
+        icon: '🏷️',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Descuentos',
+        desc: 'Calculá cuánto vas a cobrar después de aplicar un descuento y descubrí cuánto representa realmente la rebaja.',
+      },
+    ],
+  },
+  {
+    id: 'costos-y-productos',
+    title: 'Costos y productos',
+    desc: 'Conocé el costo real de tus productos antes de decidir cuánto cobrar.',
+    tools: [
+      {
+        href: '/calculadoras/costo-real-unidad/',
+        icon: '📦',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Costo Real por Unidad',
+        desc: 'Calculá cuánto te cuesta realmente cada unidad incluyendo envíos y gastos adicionales.',
+      },
+      {
+        href: '/calculadoras/precio-por-unidad/',
+        icon: '📦',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Precio por Unidad',
+        desc: 'Dividí el precio de un pack, lote o compra mayorista para conocer el costo de cada unidad.',
+      },
+    ],
+  },
+  {
+    id: 'ganancias-y-rentabilidad',
+    title: 'Ganancias y rentabilidad',
+    desc: 'Descubrí cuánto ganás realmente y cuánto necesitás vender para que tu negocio sea rentable.',
+    tools: [
+      {
+        href: '/calculadoras/ganancias/',
+        icon: '📊',
+        iconClass: 'tool-card__icon tool-card__icon--green',
+        title: 'Calculadora de Ganancias',
+        desc: 'Calculá tu ganancia real descontando costos fijos, costos variables y otros gastos.',
+      },
+      {
+        href: '/calculadoras/margen-markup/',
+        icon: '📊',
+        iconClass: 'tool-card__icon',
+        title: 'Calculadora de Margen y Markup',
+        desc: 'Analizá tu precio actual o calculá cuánto deberías cobrar para alcanzar el margen o markup que buscás. Incluye los modos Analizar precio y Calcular precio.',
+      },
+      {
+        href: '/calculadoras/punto-equilibrio/',
+        icon: '⚖️',
+        iconClass: 'tool-card__icon tool-card__icon--purple',
+        title: 'Calculadora de Punto de Equilibrio',
+        desc: 'Descubrí cuántas unidades necesitás vender para cubrir tus costos y comenzar a generar ganancias.',
+      },
+    ],
+  },
+];
+
+// Total de herramientas del catálogo (solo calculadoras, no se cuentan generadores).
+const totalCalculadoras = categories.reduce((acc, c) => acc + c.tools.length, 0);
+---
+<BaseLayout
+  title="Calculadoras para Emprendedores | CalculaPro"
+  description="Calculá precios, costos, ganancias y rentabilidad con las calculadoras gratuitas de CalculaPro. Herramientas simples, rápidas y sin registros para emprendedores."
+  jsonLd={jsonLd}
+>
+  <section class="container">
+    <a href="/" class="tool-page__back">← Volver al inicio</a>
+    <header class="hero">
+      <span class="hero__eyebrow">Catálogo</span>
+      <h1 class="hero__title">Calculadoras para emprendedores</h1>
+      <p class="hero__subtitle">
+        Calculá precios, costos, ganancias y rentabilidad con herramientas gratuitas, simples y fáciles de usar.
+      </p>
+    </header>
+
+    <section class="section" aria-labelledby="buscar-titulo">
+      <h2 id="buscar-titulo" class="section__title">Buscar una calculadora</h2>
+      <p class="section__subtitle">
+        Filtrá por nombre, descripción o categoría. Probá con palabras como precio, costo, ganancia o descuento.
+      </p>
+      <div style="max-width: 560px; margin: 0 auto;">
+        <label for="catalogo-buscar" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">
+          Buscar una calculadora
+        </label>
+        <input
+          type="search"
+          id="catalogo-buscar"
+          class="input"
+          placeholder="Buscar una calculadora..."
+          aria-label="Buscar una calculadora"
+          aria-controls="catalogo-resultados"
+          autocomplete="off"
+        />
+      </div>
+    </section>
+
+    <div id="catalogo-resultados">
+      {categories.map((category) => (
+        <section
+          class="section catalogo-categoria"
+          id={`category-${category.id}`}
+          data-categoria-titulo={category.title}
+        >
+          <h2 class="section__title">{category.title}</h2>
+          <p class="section__subtitle">{category.desc}</p>
+          <div class="tool-grid">
+            {category.tools.map((tool) => (
+              <a
+                href={tool.href}
+                class="tool-card catalogo-item"
+                data-titulo={tool.title}
+                data-desc={tool.desc}
+                data-categoria={category.title}
+              >
+                <span class={tool.iconClass} aria-hidden="true">{tool.icon}</span>
+                <h3 class="tool-card__title">{tool.title}</h3>
+                <p class="tool-card__desc">{tool.desc}</p>
+                <span class="tool-card__cta">Usar herramienta →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section
+        id="catalogo-sin-resultados"
+        class="section hidden"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="alert alert--info" style="max-width: 640px; margin: 0 auto;">
+          <strong>No encontramos calculadoras.</strong><br />
+          Probá con otra palabra como precio, costo, ganancia o descuento.
+        </div>
+      </section>
+
+      <section class="section" id="catalogo-resumen">
+        <p class="section__subtitle" style="margin-bottom: 0;">
+          {totalCalculadoras} calculadoras gratuitas, sin registros y disponibles desde tu navegador.
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Buscador client-side para el catálogo de calculadoras.
+  // Filtra tarjetas por nombre, descripción y categoría.
+  // Sin dependencias externas. Sin servidor.
+
+  const input = document.getElementById('catalogo-buscar');
+  const categorias = Array.from(document.querySelectorAll('.catalogo-categoria'));
+  const sinResultados = document.getElementById('catalogo-sin-resultados');
+  const resumen = document.getElementById('catalogo-resumen');
+
+  if (input && categorias.length > 0) {
+    // Quita acentos y normaliza para que las búsquedas funcionen con y sin tildes.
+    const normalizar = (s) =>
+      String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '');
+
+    const aplicarFiltro = () => {
+      const query = normalizar(input.value.trim());
+      let totalVisibles = 0;
+
+      categorias.forEach((categoria) => {
+        const items = Array.from(categoria.querySelectorAll('.catalogo-item'));
+        let visiblesEnCategoria = 0;
+
+        items.forEach((item) => {
+          if (!query) {
+            item.classList.remove('hidden');
+            visiblesEnCategoria++;
+            return;
+          }
+
+          const titulo = normalizar(item.dataset.titulo);
+          const desc = normalizar(item.dataset.desc);
+          const cat = normalizar(item.dataset.categoria);
+
+          const coincide = titulo.includes(query) || desc.includes(query) || cat.includes(query);
+
+          if (coincide) {
+            item.classList.remove('hidden');
+            visiblesEnCategoria++;
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        // Ocultamos la categoría completa si no tiene items visibles y la búsqueda no está vacía.
+        if (!query) {
+          categoria.classList.remove('hidden');
+        } else if (visiblesEnCategoria === 0) {
+          categoria.classList.add('hidden');
+        } else {
+          categoria.classList.remove('hidden');
+        }
+        totalVisibles += visiblesEnCategoria;
+      });
+
+      // Estado sin resultados.
+      if (sinResultados) {
+        if (totalVisibles === 0 && query) {
+          sinResultados.classList.remove('hidden');
+        } else {
+          sinResultados.classList.add('hidden');
+        }
+      }
+
+      // Ocultamos el resumen cuando hay búsqueda activa para no distraer.
+      if (resumen) {
+        if (query) {
+          resumen.classList.add('hidden');
+        } else {
+          resumen.classList.remove('hidden');
+        }
+      }
+    };
+
+    input.addEventListener('input', aplicarFiltro);
+  }
+</script>

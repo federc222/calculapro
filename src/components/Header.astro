@@ -1,0 +1,25 @@
+---
+// Header sticky con logo y navegación principal
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+// Helper para marcar el link activo sólo cuando la ruta coincide (no con prefijos)
+const isActive = (path) => {
+  const normalized = path.replace(/\/+$/, '') || '/';
+  return currentPath === normalized;
+};
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-logo" aria-label="CalculaPro - Inicio">
+      <span class="site-logo__mark">C</span>
+      <span>CalculaPro</span>
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="/" aria-current={isActive('/') ? 'page' : undefined}>Inicio</a>
+      <a href="/calculadoras/" aria-current={isActive('/calculadoras') ? 'page' : undefined}>Calculadoras</a>
+      <a href="/generadores/nombres/" aria-current={isActive('/generadores/nombres') ? 'page' : undefined}>Generadores</a>
+      <a href="/guias/" aria-current={isActive('/guias') ? 'page' : undefined}>Guías</a>
+    </nav>
+  </div>
+</header>

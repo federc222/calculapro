@@ -1,0 +1,102 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Cómo calcular el precio de venta de un producto',
+  description: 'Aprendé qué es el precio de venta, cómo se diferencia del costo y cómo calcularlo usando margen o markup con un ejemplo práctico.',
+  inLanguage: 'es-AR',
+  mainEntityOfPage: 'https://calculapro.vercel.app/guias/como-calcular-precio-de-venta/',
+  publisher: { '@type': 'Organization', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+  isPartOf: { '@type': 'WebSite', name: 'CalculaPro', url: 'https://calculapro.vercel.app/' },
+});
+---
+<GuideLayout
+  title="Cómo calcular el precio de venta de un producto"
+  description="Aprendé qué es el precio de venta, cómo se diferencia del costo y cómo calcularlo usando margen o markup con un ejemplo práctico."
+  calculadoraNombre="Calculadora de Precio de Venta"
+  calculadoraHref="/calculadoras/precio-venta/"
+  calculadoraCta="Calculá tu precio de venta"
+  jsonLd={jsonLd}
+>
+  <h2>¿Qué es el precio de venta?</h2>
+  <p>
+    El <strong>precio de venta</strong> es el monto que le cobrás a tu cliente por un producto.
+    No es lo mismo que lo que te costó producirlo o comprarlo: entre una cosa y otra debe quedar
+    margen para cubrir tus gastos y, además, generar ganancia.
+  </p>
+  <p>
+    Un precio mal calculado es una de las causas más comunes de emprendimientos que no son
+    rentables: si cobrás demasiado bajo, trabajás a pérdida; si cobrás demasiado alto, perdés
+    clientes.
+  </p>
+
+  <h2>¿Por qué importa calcularlo bien?</h2>
+  <ul>
+    <li>Garantiza que cada venta aporte ganancia real, no solo "facturación".</li>
+    <li>Te permite comparar tu precio con el de la competencia de forma razonable.</li>
+    <li>Es la base para calcular comisiones, impuestos y rentabilidad.</li>
+  </ul>
+
+  <h2>Diferencia entre costo y precio de venta</h2>
+  <p>
+    El <strong>costo</strong> es todo lo que pagás para tener el producto listo para entregar:
+    materiales, fabricación, envío, packaging, comisiones fijas. El <strong>precio de venta</strong>
+    es lo que cobrás al cliente final, e incluye el costo más una ganancia.
+  </p>
+  <div class="guide-example">
+    <span class="guide-example__label">Ejemplo simple</span>
+    Si te cuesta <strong>$10.000</strong> fabricar un producto y querés ganar <strong>$4.000</strong>
+    por unidad, el precio de venta sería <strong>$14.000</strong>.
+  </div>
+
+  <h2>Cómo calcularlo con un margen de ganancia</h2>
+  <p>
+    El <strong>margen</strong> indica qué porcentaje del precio de venta es ganancia.
+    Se calcula así:
+  </p>
+  <p>
+    <span class="guide-formula">precio = costo / (1 - margen / 100)</span>
+  </p>
+  <div class="guide-example">
+    <span class="guide-example__label">Ejemplo con margen del 40%</span>
+    Costo: <strong>$30.000</strong>. Margen deseado: <strong>40%</strong>.<br />
+    Precio = 30.000 / (1 - 0,40) = 30.000 / 0,60 = <strong>$50.000</strong>.
+  </div>
+
+  <h2>Cómo calcularlo con un markup (recargo sobre el costo)</h2>
+  <p>
+    El <strong>markup</strong> es el porcentaje que agregás encima del costo.
+    La fórmula es:
+  </p>
+  <p>
+    <span class="guide-formula">precio = costo × (1 + markup / 100)</span>
+  </p>
+  <div class="guide-example">
+    <span class="guide-example__label">Ejemplo con markup del 100%</span>
+    Costo: <strong>$30.000</strong>. Markup: <strong>100%</strong>.<br />
+    Precio = 30.000 × (1 + 1,00) = 30.000 × 2 = <strong>$60.000</strong>.<br />
+    En este caso el margen resultante es 50%, no 100% — margen y markup nunca son iguales.
+  </div>
+
+  <h2>Errores comunes</h2>
+  <ul>
+    <li>Olvidar incluir los gastos adicionales (envío, packaging, comisiones fijas) en el costo.</li>
+    <li>Confundir margen y markup: aplicar un 40% como margen cuando en realidad es markup duplica el resultado.</li>
+    <li>Tomar el precio "de un competitor" sin saber su costo: probablemente sea inviable para vos.</li>
+    <li>No considerar comisiones e impuestos que se llevan un porcentaje del precio final.</li>
+  </ul>
+
+  <h2>Ejemplo completo</h2>
+  <div class="guide-example">
+    <span class="guide-example__label">De costo a ganancia real</span>
+    Costo del producto: <strong>$30.000</strong>.<br />
+    Gastos adicionales (envío + packaging): <strong>$5.000</strong>.<br />
+    Costo total: <strong>$35.000</strong>.<br />
+    Comisión que cobra el canal: <strong>10%</strong> del precio final.<br />
+    Impuestos: <strong>21%</strong> del precio final.<br />
+    Margen deseado: <strong>40%</strong>.<br />
+    Precio recomendado ≈ <strong>$120.690</strong>.
+  </div>
+</GuideLayout>
